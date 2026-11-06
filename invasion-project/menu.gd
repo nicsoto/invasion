@@ -1,4 +1,5 @@
 extends Control
+@onready var fondo_3d: SubViewportContainer = $SubViewportContainer
 
 const Partida = preload("res://integracion/partida.gd")
 
@@ -48,6 +49,7 @@ func alternar_pausa():
 		pausa.show()
 		pausamenu.show()
 		
+		fondo_3d.hide()
 		menu_principal.hide()
 		invasion.hide()
 		niveles_menu.hide()
@@ -70,6 +72,7 @@ func _on_boton_controles_pressed():
 	invasion.hide()
 	menu_principal.hide()
 	
+	fondo_3d.show()
 	controles.show()
 	label_1.show()
 	label_2.show()
@@ -81,6 +84,7 @@ func _on_boton_niveles_pressed():
 	ocultar_resultados()
 	menu_principal.hide()
 	
+	fondo_3d.show()
 	niveles_menu.show()
 	boton_back.show()
 
@@ -93,6 +97,7 @@ func _on_boton_back_pressed():
 		texture_rect_4.hide()
 		niveles_menu.hide()
 		boton_back.hide()
+		fondo_3d.hide()
 	
 		pausa.show()
 		pausamenu.show()
@@ -154,5 +159,6 @@ func volver_al_inicio():
 	texture_rect_4.hide()
 	boton_back.hide()
 	
+	fondo_3d.show()
 	menu_principal.show()
 	invasion.show()
