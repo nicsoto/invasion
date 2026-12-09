@@ -1,3 +1,7 @@
 # Godot 4+ specific ignores
 .godot/
 /android/
+
+# Grabación local de gameplay
+/grabacion_invasion.ogv
+/grabacion_invasion.ogv.uid

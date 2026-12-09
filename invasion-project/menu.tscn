@@ -820,7 +820,7 @@ expand_mode = 1
 [connection signal="pressed" from="niveles menú/VBoxContainer/Button2" to="." method="_on_boton_nivel2_pressed"]
 [connection signal="pressed" from="niveles menú/VBoxContainer/Button3" to="." method="_on_boton_nivel3_pressed"]
 [connection signal="pressed" from="back" to="." method="_on_boton_back_pressed"]
-[connection signal="pressed" from="pausamenu/VBoxContainer/Button" to="." method="_on_boton_niveles_pressed"]
+[connection signal="pressed" from="pausamenu/VBoxContainer/Button" to="." method="alternar_pausa"]
 [connection signal="pressed" from="pausamenu/VBoxContainer/Button2" to="." method="_on_boton_controles_pressed"]
 [connection signal="pressed" from="pausamenu/VBoxContainer/menu desde pausa" to="." method="_on_boton_menu_desde_pausa_pressed"]
 [connection signal="pressed" from="derrota menu/VBoxContainer/Button" to="." method="_on_boton_reintentar_pressed"]

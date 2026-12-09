@@ -1,164 +1,174 @@
 extends Control
-@onready var fondo_3d: SubViewportContainer = $SubViewportContainer
+## Interfaz compartida: portada, pausa y resultado del nivel de prueba.
 
+@export var en_partida := false
 const Partida = preload("res://integracion/partida.gd")
-
+@onready var fondo_3d: SubViewportContainer = $SubViewportContainer
 @onready var menu_principal = $"Menu principal"
-@onready var invasion = $invasion
-@onready var niveles_menu = $"niveles menú"
-
-@onready var controles = $controles
-@onready var label_1 = $Label
-@onready var label_2 = $Label2
-@onready var texture_rect_4 = $TextureRect4
-
-@onready var boton_back = $back
-
-#menupausa
-@onready var pausamenu: MarginContainer = $pausamenu
-@onready var pausa: TextureRect = $pausa
-
-#resultados
 @onready var victoria_menu = $"victoria menu"
 @onready var derrota_menu = $"derrota menu"
 @onready var titulo_cleared = $cleared
 @onready var titulo_derrota = $DERROTA
 @onready var titulo_victoria = $VICTORIA
-
+var finalizada := false
+var fondo: ColorRect
+var detalle: Label
 
 func _ready():
-	get_tree().paused = false
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_ignorar_decoracion(self)
+	fondo_3d.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fondo_3d.stretch = true
+	fondo_3d.get_node("SubViewport").own_world_3d = true
+	fondo = ColorRect.new()
+	fondo.color = Color(0.005, 0.015, 0.008, 0.93)
+	fondo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(fondo)
+	move_child(fondo, 0)
+	fondo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	detalle = Label.new()
+	detalle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	detalle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	detalle.add_theme_font_size_override("font_size", 20)
+	detalle.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(detalle)
+	detalle.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	detalle.offset_top = -82
+	detalle.offset_bottom = -12
+	$Label.text = "WASD: moverse\nMouse: apuntar\nClic izquierdo: disparar\nE: bajar / subir a la nave"
+	$Label2.text = "Nave: Espacio / Q subir / bajar\nA pie: Espacio saltar, Shift correr\nP / Escape: pausa\nR: reiniciar nivel"
+	$"pausamenu/VBoxContainer/Button".text = "Continuar"
+	if en_partida:
+		fondo_3d.process_mode = Node.PROCESS_MODE_DISABLED
+		fondo_3d.get_node("SubViewport").render_target_update_mode = SubViewport.UPDATE_DISABLED
+		hide()
+	else:
+		get_tree().paused = false
+		if Partida.resultado == "victoria":
+			mostrar_victoria()
+		elif Partida.resultado == "derrota":
+			mostrar_derrota()
+		else:
+			volver_al_inicio()
+		Partida.resultado = ""
+
+func _ignorar_decoracion(nodo: Node) -> void:
+	for hijo in nodo.get_children():
+		if hijo is TextureRect or hijo is Label:
+			hijo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_ignorar_decoracion(hijo)
+
+func _input(event: InputEvent) -> void:
+	if event is not InputEventKey or not event.pressed or event.echo:
+		return
+	var codigo = event.physical_keycode if event.physical_keycode != 0 else event.keycode
+	if codigo == KEY_P or codigo == KEY_ESCAPE:
+		get_viewport().set_input_as_handled()
+		if en_partida and not finalizada:
+			alternar_pausa()
+		elif not en_partida and codigo == KEY_ESCAPE:
+			volver_al_inicio()
+
+func _ocultar_paneles() -> void:
+	for hijo in get_children():
+		if hijo is CanvasItem:
+			hijo.hide()
+	show()
+	fondo.show()
+	if not en_partida:
+		fondo_3d.show()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	if Partida.resultado == "victoria":
-		mostrar_victoria()
-	elif Partida.resultado == "derrota":
-		mostrar_derrota()
+
+func alternar_pausa() -> void:
+	if not en_partida or finalizada:
+		return
+	if get_tree().paused:
+		get_tree().paused = false
+		hide()
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	else:
-		volver_al_inicio()
-	Partida.resultado = ""
+		get_tree().paused = true
+		_mostrar_pausa()
 
-func _input(event):
-	if event is InputEventKey and event.pressed and event.keycode == KEY_P and not event.echo:
-		alternar_pausa()
+func _mostrar_pausa() -> void:
+	_ocultar_paneles()
+	$pausa.show()
+	$pausamenu.show()
 
-func alternar_pausa():
-	var nuevo_estado = not get_tree().paused
-	get_tree().paused = nuevo_estado
-	
-	if nuevo_estado == true:
-		pausa.show()
-		pausamenu.show()
-		
-		fondo_3d.hide()
-		menu_principal.hide()
-		invasion.hide()
-		niveles_menu.hide()
-		controles.hide()
-		label_1.hide()
-		label_2.hide()
-		texture_rect_4.hide()
-		boton_back.hide()
-	else:
-		pausa.hide()
-		pausamenu.hide()
+func _on_boton_salir_pressed() -> void:
+	get_tree().quit()
 
+func _on_boton_controles_pressed() -> void:
+	_ocultar_paneles()
+	for nombre in ["controles", "Label", "Label2", "TextureRect4", "back"]:
+		get_node(nombre).show()
 
-# botones Menú Principal
-func _on_boton_salir_pressed():
-	get_tree().quit() 
+func _on_boton_niveles_pressed() -> void:
+	_ocultar_paneles()
+	$invasion.show()
+	$"niveles menú".show()
+	$back.show()
+	detalle.text = "Elige un nivel: defiende sus plataformas y sobrevive al combate espacial."
+	detalle.show()
 
-#controles
-func _on_boton_controles_pressed():
-	invasion.hide()
-	menu_principal.hide()
-	
-	fondo_3d.show()
-	controles.show()
-	label_1.show()
-	label_2.show()
-	texture_rect_4.show()
-	boton_back.show() 
-
-#niveles
-func _on_boton_niveles_pressed():
-	ocultar_resultados()
-	menu_principal.hide()
-	
-	fondo_3d.show()
-	niveles_menu.show()
-	boton_back.show()
-
-#back
-func _on_boton_back_pressed():
-	if get_tree().paused == true:
-		controles.hide()
-		label_1.hide()
-		label_2.hide()
-		texture_rect_4.hide()
-		niveles_menu.hide()
-		boton_back.hide()
-		fondo_3d.hide()
-	
-		pausa.show()
-		pausamenu.show()
+func _on_boton_back_pressed() -> void:
+	if en_partida:
+		if finalizada:
+			_on_boton_menu_desde_pausa_pressed()
+		else:
+			_mostrar_pausa()
 	else:
 		volver_al_inicio()
 
-func _on_boton_nivel1_pressed():
+func _on_boton_nivel1_pressed() -> void:
 	jugar_nivel(1)
 
-func _on_boton_nivel2_pressed():
+func _on_boton_nivel2_pressed() -> void:
 	jugar_nivel(2)
 
-func _on_boton_nivel3_pressed():
+func _on_boton_nivel3_pressed() -> void:
 	jugar_nivel(3)
 
-func _on_boton_reintentar_pressed():
-	jugar_nivel(Partida.nivel_actual)
-
-func jugar_nivel(numero: int):
+func jugar_nivel(numero: int) -> void:
 	get_tree().paused = false
 	Partida.nivel_actual = numero
+	Partida.resultado = ""
 	get_tree().change_scene_to_file(Partida.ruta_nivel(numero))
 
-func _on_boton_menu_desde_pausa_pressed():
-	get_tree().paused = false 
-	volver_al_inicio()
-
-
-func ocultar_resultados():
-	victoria_menu.hide()
-	derrota_menu.hide()
-	titulo_cleared.hide()
-	titulo_derrota.hide()
-	titulo_victoria.hide()
-
-func mostrar_victoria():
-	volver_al_inicio()
-	menu_principal.hide()
-	invasion.hide()
-	victoria_menu.show()
-	if Partida.es_ultimo_nivel(Partida.nivel_actual):
-		titulo_victoria.show()
+func _on_boton_reintentar_pressed() -> void:
+	if en_partida:
+		get_tree().paused = false
+		get_tree().reload_current_scene()
 	else:
-		titulo_cleared.show()
+		jugar_nivel(Partida.nivel_actual)
 
-func mostrar_derrota():
-	volver_al_inicio()
-	menu_principal.hide()
-	invasion.hide()
-	derrota_menu.show()
-	titulo_derrota.show()
+func mostrar_victoria() -> void:
+	mostrar_resultado(true, "NIVEL %d SUPERADO" % Partida.nivel_actual, "Elige otro nivel o vuelve al menú.")
 
-func volver_al_inicio():
-	ocultar_resultados()
-	niveles_menu.hide()
-	controles.hide()
-	label_1.hide()
-	label_2.hide()
-	texture_rect_4.hide()
-	boton_back.hide()
-	
-	fondo_3d.show()
-	menu_principal.show()
-	invasion.show()
+func mostrar_derrota() -> void:
+	mostrar_resultado(false, "NIVEL %d" % Partida.nivel_actual, "Reintenta para volver a defender las plataformas.")
+
+func _on_boton_menu_desde_pausa_pressed() -> void:
+	get_tree().paused = false
+	if en_partida:
+		get_tree().change_scene_to_file("res://menu.tscn")
+	else:
+		volver_al_inicio()
+
+func volver_al_inicio() -> void:
+	finalizada = false
+	_ocultar_paneles()
+	$"Menu principal".show()
+	$invasion.show()
+
+func mostrar_resultado(victoria: bool, titulo: String, descripcion: String) -> void:
+	finalizada = true
+	get_tree().paused = en_partida
+	_ocultar_paneles()
+	var titulo_resultado = "VICTORIA" if victoria else "DERROTA"
+	if victoria and not en_partida and not Partida.es_ultimo_nivel(Partida.nivel_actual):
+		titulo_resultado = "cleared"
+	get_node(titulo_resultado).show()
+	get_node("victoria menu" if victoria else "derrota menu").show()
+	detalle.text = titulo + " · " + descripcion
+	detalle.show()
