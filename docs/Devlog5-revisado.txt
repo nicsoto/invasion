@@ -1,0 +1,31 @@
+Invasion - Devlog 5
+
+Hola, somos Trigger Games. En este devlog retomamos los pendientes que mencionamos en la entrega anterior y contamos con más detalle qué queremos hacer antes de terminar Invasion para el Hito 3. Ya tenemos una versión donde se puede volar entre plataformas y bajar a defender las torres, pero todavía nos falta ajustar la dificultad y corregir algunos problemas de la presentación del juego.
+
+En esta etapa revisamos la versión actual para definir esos cambios. Entre los puntos que encontramos están los errores de animación del menú y que todavía se puede ganar un nivel sin derrotar a los enemigos aéreos. A partir de esto organizamos el trabajo que viene en las siguientes áreas.
+
+Dificultad
+
+Ajustaremos los tiempos y las distancias para moverse entre plataformas según el nivel. Queremos que el jugador alcance a llegar a la torre y defenderla, y que los niveles siguientes le exijan moverse con más rapidez. También aumentaremos la vida y el daño de los enemigos a medida que se avance de nivel. Tendremos que probar estos ajustes juntos para que el aumento de dificultad no sea demasiado brusco.
+
+Estética e interfaz
+
+Corregiremos los errores de las animaciones actuales, como el que aparece en la pantalla de inicio. También mejoraremos la apariencia de la interfaz, agregaremos animaciones específicas de victoria y derrota, y añadiremos un nuevo modelo para la base.
+
+[Imagen original 1]
+
+Error de animación en la pantalla de inicio que tenemos pendiente corregir.
+
+Combate
+
+Actualmente, para ganar basta con eliminar a los enemigos que atacan las torres. Las naves enemigas pueden atacarnos durante la partida, pero derrotarlas no es obligatorio. Queremos cambiar esto para que también sea necesario vencer a los enemigos aéreos y así completar los niveles.
+
+Con este cambio, el jugador tendrá que combatir desde la nave además de bajar a defender las plataformas. Nos falta ajustar cómo se combinarán ambos objetivos y cómo se indicará en pantalla qué enemigos quedan por derrotar. También tendremos que revisar cuánto dura cada nivel al agregar esta condición.
+
+[Imagen original 2]
+
+Combate espacial actual. Destruir estas naves todavía no es un requisito para ganar.
+
+Estos son los cambios que planeamos implementar antes de la entrega final. Después los probaremos en una partida completa y prepararemos la siguiente build para compartir. Nos serviría saber si el tiempo para viajar entre plataformas les parece suficiente y qué les parece tener que completar ambos combates para ganar.
+
+Gracias por leer nuestro devlog. En la próxima entrega esperamos mostrar estos ajustes funcionando en Invasion.

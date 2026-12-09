@@ -1,0 +1,23 @@
+Invasion - Devlog 5
+
+En el devlog anterior mostramos los avances de Invasion para el Hito 2 y mencionamos algunas cosas que todavía faltaban por hacer. Para esta entrega retomamos esos pendientes y los revisamos con la pauta del Hito 3, donde tenemos que presentar el juego terminado. La versión actual ya tiene tres niveles, combate espacial y defensa de torres a pie. Ahora tenemos que preparar lo que falta para que alguien que nunca lo haya visto pueda entenderlo y jugarlo hasta el final.
+
+Uno de los pendientes es el tutorial. Actualmente se pueden consultar los controles desde el menú, pero falta enseñar cómo usarlos durante una partida. Queremos agregar un recorrido al inicio donde el jugador aprenda a pilotar la nave, aterrizar y bajar para defender una torre. También tiene que quedar claro por qué los disparos de la nave no sirven contra los atacantes protegidos por la cúpula. La idea es que pueda practicar antes de que una oleada ponga en riesgo la torre.
+
+Otro punto que habíamos mencionado es la dificultad. Queremos revisar cuánto tiempo demora el jugador en llegar a cada plataforma y si alcanza a defenderla antes de que la destruyan. Para eso vamos a probar los tiempos de preparación y ajustar la aparición de enemigos. También queremos observar si se entiende cuál es la siguiente plataforma que hay que defender al terminar una oleada.
+
+[Imagen: 01-defensa-actual.png]
+
+Defensa de una torre en la versión actual. Queremos usar esta parte para enseñar el combate a pie y revisar la dificultad.
+
+En el combate espacial todavía tenemos que resolver cuánto influye en el objetivo del nivel. Por ahora se puede ganar defendiendo las torres sin destruir las naves grandes. Una opción que queremos evaluar es agregar un objetivo espacial antes de pasar a la siguiente plataforma. Esto sigue pendiente y tendremos que probar si hace más entretenido el viaje o si termina alargando demasiado la partida.
+
+[Imagen: 02-menu-actual.png]
+
+Menú actual de Invasion. Falta agregar el acceso a los créditos para la entrega final.
+
+También revisamos lo que falta para cerrar el juego. Ya hay una pantalla de victoria al completar el último nivel, pero queremos acompañarla con un mensaje que indique que terminó la partida. Tenemos que agregar una pantalla de créditos con los integrantes, sus tareas y los autores de los recursos externos que usamos. Además, revisaremos los modelos y sonidos para reemplazar los que sigan siendo temporales.
+
+Antes de compartir una nueva build queremos exportar el juego y probarlo fuera de Godot. Vamos a revisar que se pueda empezar desde el menú, recorrer los niveles y volver a jugar después de ganar o perder. También necesitamos comprobar que los modelos y sonidos se incluyan correctamente en la versión exportada.
+
+Para las próximas pruebas nos serviría saber en qué momento cuesta entender qué hay que hacer. En particular, queremos comprobar si se entiende la función de la cúpula y si el tiempo para viajar entre plataformas resulta suficiente.
