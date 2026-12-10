@@ -110,7 +110,7 @@ func _on_boton_niveles_pressed() -> void:
 	$invasion.show()
 	$"niveles menú".show()
 	$back.show()
-	detalle.text = "Elige un nivel: defiende sus plataformas y sobrevive al combate espacial."
+	detalle.text = "Para ganar, defiende todas las plataformas y destruye las naves grandes."
 	detalle.show()
 
 func _on_boton_back_pressed() -> void:

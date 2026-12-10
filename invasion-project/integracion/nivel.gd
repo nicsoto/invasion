@@ -1,6 +1,6 @@
 extends "res://integracion/juego.gd"
 ## Nivel jugable: une la nave, el personaje, las plataformas de defensa y los enemigos espaciales.
-## Las plataformas se defienden en orden; al defender la última se gana el nivel.
+## Se gana al defender todas las plataformas y destruir todas las naves grandes.
 
 const Partida = preload("res://integracion/partida.gd")
 const EnemigoGrande = preload("res://enemigo_grande.tscn")
@@ -9,16 +9,25 @@ const SonidoDerrota = preload("res://Sonido/you lose adamweeden.wav")
 
 @export var numero := 1
 @export var max_enemigos_espaciales := 1
+@export_range(1, 30) var total_enemigos_espaciales := 2
 @export var intervalo_enemigos := 20.0
 @export var distancia_aparicion := 90.0
 @export var espera_resultado := 3.0
+## Margen para orientarse y combatir durante el traslado, sin exigir turbo.
+@export_range(0.0, 60.0) var margen_preparacion := 20.0
+@export_range(1.0, 3.0) var factor_recorrido := 1.5
 
 var terminado := false
 var indice_activa := 0
 var enemigos: Array = []
+var naves_generadas := 0
+var naves_derrotadas := 0
+var plataformas_defendidas := 0
+var _naves_activas: Dictionary = {}
 var _tiempo_enemigo := 0.0
 var _impacto := 0.0
 var _aviso_escudo := 0.0
+var _aviso_blindaje := 0.0
 var _aviso_torre := 0.0
 var _aviso_siguiente := 0.0
 var _golpe_piloto := 0.0
@@ -63,6 +72,7 @@ func _ready():
 	titulo.text = "INVASION  /  NIVEL %d" % numero
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	activar_plataforma(0)
+	_actualizar_hud(0)
 
 func plataforma_activa() -> Node3D:
 	return lista_plataformas[indice_activa]
@@ -72,7 +82,21 @@ func activar_plataforma(indice: int):
 	var plataforma = plataforma_activa()
 	_salud_torre_anterior = plataforma.torre.salud
 	_actualizar_barra_torre(plataforma.torre.salud, plataforma.torre.salud_maxima)
+	# Se fija una sola vez por plataforma; alejarse no reinicia el contador.
+	plataforma.preparacion = calcular_preparacion(plataforma)
 	plataforma.iniciar()
+
+func calcular_preparacion(plataforma: Node3D) -> float:
+	var destino: Vector3 = plataforma.get_node("PuntoNave").global_position
+	var distancia_vuelo := maxf(0, nave.global_position.distance_to(destino) - distancia_para_bajar)
+	var viaje := distancia_vuelo / maxf(nave.vel_normal, 1.0)
+	if a_pie:
+		var distancia_retorno := maxf(0, personaje.global_position.distance_to(nave.global_position) - distancia_para_subir)
+		viaje += distancia_retorno / maxf(personaje.velocidad, 1.0)
+	var desembarco := 0.0
+	if personaje.reproducir_cinematicas and personaje.animador.has_animation("Animation"):
+		desembarco = personaje.animador.get_animation("Animation").length / maxf(absf(personaje.animador.speed_scale), 0.1)
+	return ceilf(maxf(plataforma.preparacion, viaje * factor_recorrido + desembarco + margen_preparacion))
 
 func _input(event: InputEvent) -> void:
 	if terminado or event is not InputEventKey or not event.pressed or event.echo:
@@ -115,6 +139,8 @@ func _process(delta):
 	_actualizar_hud(delta)
 
 func _actualizar_enemigos(delta):
+	if terminado or get_tree().paused:
+		return
 	enemigos = enemigos.filter(func(enemigo): return is_instance_valid(enemigo))
 	var blanco = get_tree().get_first_node_in_group("jugador")
 	if blanco == null:
@@ -122,24 +148,65 @@ func _actualizar_enemigos(delta):
 	for enemigo in enemigos:
 		enemigo.jugador = blanco
 	_tiempo_enemigo += delta
-	if _tiempo_enemigo >= intervalo_enemigos and enemigos.size() < max_enemigos_espaciales:
+	if _tiempo_enemigo >= intervalo_enemigos and enemigos.size() < max_enemigos_espaciales \
+			and naves_generadas < total_enemigos_espaciales:
 		_tiempo_enemigo = 0.0
 		crear_enemigo_espacial(blanco)
 
 func crear_enemigo_espacial(blanco: Node3D):
+	if terminado or get_tree().paused or not is_instance_valid(blanco) \
+			or naves_generadas >= total_enemigos_espaciales \
+			or enemigos.size() >= max_enemigos_espaciales:
+		return
 	var angulo = randf_range(0, TAU)
 	var desvio = Vector3(cos(angulo), 0, sin(angulo)) * distancia_aparicion
 	desvio.y = randf_range(5.0, 20.0)
 	var enemigo = EnemigoGrande.instantiate()
+	var id: int = enemigo.get_instance_id()
+	_naves_activas[id] = enemigo
+	enemigo.derrotado.connect(_al_derrotar_nave.bind(id))
+	enemigo.disparo_terrestre_bloqueado.connect(_al_bloquear_disparo_terrestre)
+	naves_generadas += 1
 	add_child(enemigo)
 	enemigo.global_position = blanco.global_position + desvio
 	enemigo.jugador = blanco
 	enemigos.append(enemigo)
 
+func naves_restantes() -> int:
+	# También cuentan los refuerzos que todavía no han aparecido.
+	return maxi(0, total_enemigos_espaciales - naves_derrotadas)
+
+func _al_bloquear_disparo_terrestre() -> void:
+	_aviso_blindaje = 2.0
+
+func plataformas_pendientes() -> int:
+	return maxi(0, lista_plataformas.size() - plataformas_defendidas)
+
+func _al_derrotar_nave(id: int) -> void:
+	if terminado or not _naves_activas.has(id):
+		return
+	if _naves_activas[id].salud > 0:
+		return
+	enemigos.erase(_naves_activas[id])
+	_naves_activas.erase(id)
+	naves_derrotadas += 1
+	_actualizar_hud(0)
+	_comprobar_victoria()
+
+func _comprobar_victoria() -> void:
+	if terminado or plataformas_pendientes() > 0 or naves_restantes() > 0:
+		return
+	if nave.salud <= 0 or personaje.esta_muerto or personaje.salud <= 0:
+		return
+	for plataforma in lista_plataformas:
+		if plataforma.torre.salud <= 0:
+			return
+	_terminar(true, "NIVEL %d SUPERADO\nPlataformas defendidas y naves grandes destruidas" % numero)
+
 func _actualizar_balizas():
 	for i in lista_plataformas.size():
 		var marca: Label3D = lista_plataformas[i].get_node("Baliza")
-		if i < indice_activa:
+		if i < plataformas_defendidas:
 			marca.visible = true
 			marca.modulate = Color(0.6, 0.7, 0.65, 0.8)
 			marca.text = "✔\nPLATAFORMA %d DEFENDIDA" % (i + 1)
@@ -154,17 +221,26 @@ func _actualizar_hud(delta):
 	var plataforma = plataforma_activa()
 	_impacto = maxf(0, _impacto - delta)
 	_aviso_escudo = maxf(0, _aviso_escudo - delta)
+	_aviso_blindaje = maxf(0, _aviso_blindaje - delta)
 	_aviso_torre = maxf(0, _aviso_torre - delta)
 	_aviso_siguiente = maxf(0, _aviso_siguiente - delta)
 	_golpe_piloto = maxf(0, _golpe_piloto - delta * 2)
 	golpe.color.a = _golpe_piloto * 0.25
 	salud_pie.hide()
-	mira.visible = a_pie and not personaje.en_transicion and not personaje.esta_muerto
+	mira.visible = not a_pie or (not personaje.en_transicion and not personaje.esta_muerto)
 	mira.text = "×" if _impacto > 0 else "+"
 	mira.modulate = Color(0.55, 1, 0.12) if _impacto > 0 else Color.WHITE
 	texto_piloto.text = ("A PIE  ·  SALUD %d" % personaje.salud) if a_pie else ("NAVE  ·  SALUD %d" % nave.salud)
 	var en_esta_plataforma = plataforma_actual == plataforma
-	if plataforma.estado == plataforma.Estado.PREPARACION:
+	texto_torre.visible = plataformas_pendientes() > 0
+	barra_torre.visible = plataformas_pendientes() > 0
+	if plataformas_pendientes() == 0 and naves_restantes() == 0:
+		objetivo.text = "Ambos objetivos completados."
+		estado.text = "Todas las plataformas defendidas y el espacio despejado."
+	elif plataformas_pendientes() == 0:
+		objetivo.text = "Torres defendidas. Elimina las naves grandes restantes para ganar."
+		estado.text = "Vuelve a la nave para terminar el combate espacial." if a_pie else "Busca las naves enemigas: todavía no has terminado el nivel."
+	elif plataforma.estado == plataforma.Estado.PREPARACION:
 		if a_pie and en_esta_plataforma:
 			objetivo.text = "Prepárate junto a la torre; los asaltantes están en camino."
 		else:
@@ -172,19 +248,33 @@ func _actualizar_hud(delta):
 		estado.text = "PLATAFORMA %d DE %d  ·  ATAQUE EN %d s" % [indice_activa + 1, lista_plataformas.size(), ceili(plataforma.tiempo_restante)]
 	else:
 		objetivo.text = "Elimina a los asaltantes antes de que destruyan la torre."
-		estado.text = "PLATAFORMA %d DE %d  ·  AMENAZAS RESTANTES: %d" % [indice_activa + 1, lista_plataformas.size(), plataforma.restantes()]
+		estado.text = "PLATAFORMA %d DE %d  ·  ASALTANTES RESTANTES: %d" % [indice_activa + 1, lista_plataformas.size(), plataforma.restantes()]
+	estado.text += "\nPlataformas defendidas: %d/%d · Naves grandes: %d/%d\nNaves restantes: %d (%d por llegar)" % [plataformas_defendidas, lista_plataformas.size(), naves_derrotadas, total_enemigos_espaciales, naves_restantes(), maxi(0, total_enemigos_espaciales - naves_generadas)]
 	if personaje.esta_muerto:
 		aviso.text = "Piloto derrotado"
 	elif personaje.en_transicion:
 		aviso.text = "Desembarcando…"
+	elif _aviso_blindaje > 0:
+		aviso.text = "Nave grande blindada: usa los disparos de tu nave"
 	elif _aviso_siguiente > 0:
 		aviso.text = "¡Plataforma defendida! Vuela a la siguiente"
 	elif _aviso_escudo > 0:
 		aviso.text = "Cúpula: dispara a pie desde dentro"
-	elif a_pie and en_esta_plataforma and not plataforma.cupula.contiene(personaje.camara.global_position):
+	elif plataformas_pendientes() > 0 and a_pie and en_esta_plataforma and not plataforma.cupula.contiene(personaje.camara.global_position):
 		aviso.text = "Entra en la cúpula para dañar a los asaltantes"
 	elif _aviso_torre > 0:
 		aviso.text = "¡La torre está bajo ataque!"
+	elif plataformas_pendientes() == 0:
+		if a_pie:
+			aviso.text = "E: subir a la nave" if personaje_cerca_de_la_nave() else "Regresa a tu nave: %d m" % personaje.global_position.distance_to(nave.global_position)
+		elif not enemigos.is_empty():
+			var distancia := INF
+			for enemigo in enemigos:
+				if is_instance_valid(enemigo):
+					distancia = minf(distancia, nave.global_position.distance_to(enemigo.global_position))
+			aviso.text = "Nave enemiga más cercana: %d m" % distancia
+		else:
+			aviso.text = "Refuerzos enemigos en %d s" % maxi(0, ceili(intervalo_enemigos - _tiempo_enemigo))
 	elif not a_pie and not nave_cerca_del_asteroide():
 		var distancia = nave.global_position.distance_to(plataforma.get_node("PuntoNave").global_position)
 		aviso.text = "Plataforma %d: %d m" % [indice_activa + 1, distancia]
@@ -212,13 +302,19 @@ func _al_cambiar_salud_pie(actual, maxima):
 	_salud_piloto_anterior = actual
 
 func _al_completar_plataforma(indice: int):
-	if terminado or indice != indice_activa:
+	if terminado or indice != indice_activa or indice < plataformas_defendidas:
 		return
-	if indice == lista_plataformas.size() - 1:
-		_terminar(true, "NIVEL %d SUPERADO" % numero)
-	else:
+	if lista_plataformas[indice].estado != lista_plataformas[indice].Estado.COMPLETADA:
+		return
+	plataformas_defendidas += 1
+	if plataformas_pendientes() > 0:
 		_aviso_siguiente = 4.0
 		activar_plataforma(indice + 1)
+	else:
+		_aviso_siguiente = 0.0
+	_actualizar_balizas()
+	_actualizar_hud(0)
+	_comprobar_victoria()
 
 func _al_perder_torre():
 	_terminar(false, "TORRE DESTRUIDA")

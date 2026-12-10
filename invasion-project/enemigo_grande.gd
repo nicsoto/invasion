@@ -1,6 +1,7 @@
 extends CharacterBody3D
 
 signal derrotado
+signal disparo_terrestre_bloqueado
 
 var salud = 100
 var velocidad = 8.0
@@ -65,6 +66,13 @@ func disparar():
 	
 	await get_tree().create_timer(0.5).timeout
 	can_shoot = true
+
+func recibir_disparo_terrestre(_cantidad: int) -> bool:
+	# El arma a pie consulta esta interfaz antes del daño genérico.
+	# Las balas de la nave conservan su ruta de daño por take_damage.
+	if salud > 0:
+		disparo_terrestre_bloqueado.emit()
+	return false
 
 func take_damage(cantidad):
 	if salud <= 0:
