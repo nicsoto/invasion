@@ -81,37 +81,42 @@ func _ready():
 	_actualizar_hud(0)
 
 func vestir_plataforma(plataforma: Node3D):
-	# Solo cambia la apariencia: la colisión del suelo, la torre y la cúpula no se tocan.
 	for ruta in ["Asteroide/Mesh", "RocasInferiores"]:
 		var viejo = plataforma.get_node_or_null(ruta)
 		if viejo:
 			viejo.hide()
+#func vestir_plataforma(plataforma: Node3D):
+	# Solo cambia la apariencia: la colisión del suelo, la torre y la cúpula no se tocan.
+	#for ruta in ["Asteroide/Mesh", "RocasInferiores"]:
+		#var viejo = plataforma.get_node_or_null(ruta)
+		#if viejo:
+			#viejo.hide()
 	# Piso metálico donde antes estaba la cara superior de la roca (mismo radio que la colisión).
-	var piso := MeshInstance3D.new()
-	piso.name = "PisoBase"
-	var malla := CylinderMesh.new()
-	malla.top_radius = 18.0
-	malla.bottom_radius = 17.0
-	malla.height = 0.6
-	malla.radial_segments = 64
-	piso.mesh = malla
-	var material := StandardMaterial3D.new()
-	material.albedo_color = Color(0.2, 0.25, 0.24)
-	material.metallic = 0.7
-	material.roughness = 0.45
-	piso.material_override = material
-	piso.position.y = -0.3
-	plataforma.add_child(piso)
+	#var piso := MeshInstance3D.new()
+	#piso.name = "PisoBase"
+	#var malla := CylinderMesh.new()
+	#malla.top_radius = 18.0
+	#malla.bottom_radius = 17.0
+	#malla.height = 0.6
+	#malla.radial_segments = 64
+	#piso.mesh = malla
+	#var material := StandardMaterial3D.new()
+	#material.albedo_color = Color(0.2, 0.25, 0.24)
+	#material.metallic = 0.7
+	#material.roughness = 0.45
+	#piso.material_override = material
+	#piso.position.y = -0.3
+	#plataforma.add_child(piso)
 	# El anillo queda justo bajo el piso y la aguja central cuelga hacia abajo, lejos de la torre.
-	var base := ModeloBase.instantiate()
-	base.name = "ModeloBase"
-	base.scale = Vector3.ONE * escala_base
-	base.position = Vector3(-CENTRO_ANILLO.x * escala_base, 0.9, -CENTRO_ANILLO.z * escala_base)
-	plataforma.add_child(base)
-	for nombre in ["Mesh", "Mesh2", "Mesh5"]:
-		var aguja = base.get_node_or_null("basee/" + nombre)
-		if aguja:
-			aguja.position.y -= 1.21
+	#var base := ModeloBase.instantiate()
+	#base.name = "ModeloBase"
+	#base.scale = Vector3.ONE * escala_base
+	#base.position = Vector3(-CENTRO_ANILLO.x * escala_base, 0.9, -CENTRO_ANILLO.z * escala_base)
+	#plataforma.add_child(base)
+	#for nombre in ["Mesh", "Mesh2", "Mesh5"]:
+		#var aguja = base.get_node_or_null("basee/" + nombre)
+		#if aguja:
+			#aguja.position.y -= 1.21
 
 func plataforma_activa() -> Node3D:
 	return lista_plataformas[indice_activa]
