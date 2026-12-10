@@ -100,11 +100,13 @@ func _on_boton_salir_pressed() -> void:
 
 func _on_boton_controles_pressed() -> void:
 	_ocultar_paneles()
+	_mostrar_decoracion()
 	for nombre in ["controles", "Label", "Label2", "TextureRect4", "back"]:
 		get_node(nombre).show()
 
 func _on_boton_niveles_pressed() -> void:
 	_ocultar_paneles()
+	_mostrar_decoracion()
 	$invasion.show()
 	$"niveles menú".show()
 	$back.show()
@@ -158,6 +160,7 @@ func _on_boton_menu_desde_pausa_pressed() -> void:
 func volver_al_inicio() -> void:
 	finalizada = false
 	_ocultar_paneles()
+	_mostrar_decoracion()
 	$"Menu principal".show()
 	$invasion.show()
 
@@ -172,3 +175,7 @@ func mostrar_resultado(victoria: bool, titulo: String, descripcion: String) -> v
 	get_node("victoria menu" if victoria else "derrota menu").show()
 	detalle.text = titulo + " · " + descripcion
 	detalle.show()
+
+func _mostrar_decoracion() -> void:
+	for nombre in ["TextureRect", "pelota carga", "frametitulo"]:
+		get_node(nombre).show()
