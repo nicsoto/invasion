@@ -23,6 +23,15 @@ Ambos modos serán necesarios para avanzar. El desafío estará en decidir cuán
 
 El proyecto se desarrolla en **Godot** y está en `invasion-project/`. Incluye combate espacial, combate a pie y el prototipo integrado presentado en el Hito 1.
 
+Para probar la integración actual, ejecuta el proyecto con **F5**: abre el menú
+animado y elige **Nivel 1, 2 o 3**. Los niveles de Benjamín conectan el combate
+espacial con la defensa de una, dos y tres plataformas, con dificultad creciente.
+El menú incorpora el personaje y los asteroides animados de Antonia.
+
+La prueba local anterior de tres naves y una torre sigue disponible en
+`integracion/prueba_completa.tscn` con **F6**. Ver la
+[guía de la prueba conjunta](invasion-project/integracion/PRUEBA-COMPLETA.md).
+
 La integración del Hito 1 está en `integracion/juego.tscn`, con cambio entre nave
 y personaje. La parte terrestre del **Hito 2** se prueba en
 `terrestre/defensa/demo_defensa.tscn` con **F6**: torre con salud, cúpula que
@@ -39,7 +48,7 @@ Para probar el combate terrestre en Godot, abre `terrestre/demo_terrestre.tscn` 
 - [x] Implementar la mecánica de entrar y salir de la nave.
 - [x] Crear un enemigo especial vulnerable al arma terrestre.
 - [x] Probar la defensa de una torre con cúpula, victoria y derrota.
-- [ ] Integrar encuentros que requieran alternar entre ambos modos de combate.
+- [x] Conectar ambos combates en un primer nivel de prueba.
 - [ ] Diseñar los niveles e integrar arte y sonido.
 
 ## Equipo

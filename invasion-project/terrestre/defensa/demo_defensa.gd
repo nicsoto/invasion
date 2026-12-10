@@ -1,6 +1,8 @@
 extends "res://integracion/juego.gd"
 ## Usa la transición existente y presenta una sola defensa completa.
 
+@export var iniciar_defensa_automaticamente := true
+
 var terminado := false
 var _impacto := 0.0
 var _aviso_escudo := 0.0
@@ -43,7 +45,8 @@ func _ready():
 		if acerto:
 			_impacto = 0.14)
 	_actualizar_torre(defensa.torre.salud, defensa.torre.salud_maxima)
-	defensa.iniciar()
+	if iniciar_defensa_automaticamente:
+		defensa.iniciar()
 
 func _input(event: InputEvent) -> void:
 	if event is not InputEventKey or not event.pressed or event.echo:

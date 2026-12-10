@@ -1,5 +1,8 @@
 extends CharacterBody3D
 
+signal derrotado
+signal disparo_terrestre_bloqueado
+
 var salud = 100
 var velocidad = 8.0
 var jugador = null
@@ -18,9 +21,14 @@ var can_shoot = true
 
 func _ready():
 	jugador = get_tree().get_first_node_in_group("jugador")
+	barra_vida_3d.material_override = barra_vida_3d.get_active_material(0).duplicate()
 
 func _physics_process(delta):
-	if not jugador:
+	if salud <= 0:
+		return
+	jugador = get_tree().get_first_node_in_group("jugador")
+	if not is_instance_valid(jugador):
+		velocity = Vector3.ZERO
 		return
 		
 	look_at(jugador.global_position, Vector3.UP)
@@ -39,6 +47,8 @@ func _physics_process(delta):
 		disparar()
 
 func disparar():
+	if salud <= 0:
+		return
 	
 	if sonido_disparo:
 		sonido_disparo.pitch_scale = randf_range(0.85, 1.15)
@@ -47,16 +57,26 @@ func disparar():
 	
 	can_shoot = false
 	var nueva_bala = bala_escena.instantiate()
-	nueva_bala.disparador = "enemigo_espacial" 
+	nueva_bala.disparador = "enemigo"
 	
 	get_parent().add_child(nueva_bala)
 	nueva_bala.global_transform = canon.global_transform 
+	nueva_bala.hacer_enemiga()
 	
 	
 	await get_tree().create_timer(0.5).timeout
 	can_shoot = true
 
+func recibir_disparo_terrestre(_cantidad: int) -> bool:
+	# El arma a pie consulta esta interfaz antes del daño genérico.
+	# Las balas de la nave conservan su ruta de daño por take_damage.
+	if salud > 0:
+		disparo_terrestre_bloqueado.emit()
+	return false
+
 func take_damage(cantidad):
+	if salud <= 0:
+		return
 	salud -= cantidad
 	
 	if sonido_impacto:
@@ -70,9 +90,9 @@ func take_damage(cantidad):
 	if salud <= 0:
 		var nueva_explosion = explosion_escena.instantiate()
 		
-		nueva_explosion.global_position = self.global_position 
-		
 		get_tree().current_scene.add_child(nueva_explosion)
+		nueva_explosion.global_position = global_position
 		
 		$MeshInstance3D.hide()
+		derrotado.emit()
 		queue_free()

@@ -6,6 +6,8 @@
 [node name="Nivel3" instance=ExtResource("1")]
 numero = 3
 max_enemigos_espaciales = 3
+total_enemigos_espaciales = 6
+margen_preparacion = 12.0
 intervalo_enemigos = 11.0
 
 [node name="Plataforma1" parent="Plataformas" instance=ExtResource("2")]

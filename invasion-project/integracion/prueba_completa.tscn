@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://terrestre/defensa/demo_defensa.tscn" id="1"]
+[ext_resource type="Script" path="res://integracion/prueba_completa.gd" id="2"]
+[ext_resource type="PackedScene" path="res://menu.tscn" id="3"]
+
+[node name="PruebaCompleta" instance=ExtResource("1")]
+script = ExtResource("2")
+iniciar_defensa_automaticamente = false
+
+[node name="Interfaz" type="CanvasLayer" parent="."]
+process_mode = 3
+layer = 10
+
+[node name="Menu" parent="Interfaz" instance=ExtResource("3")]
+process_mode = 3
+en_partida = true

@@ -111,6 +111,15 @@ func disparar():
 	nueva_bala.disparador = "jugador" 
 	get_parent().add_child(nueva_bala)
 	nueva_bala.global_transform = canon.global_transform 
+	# La cámara está desplazada respecto del cañón: converger en la mira.
+	var desde: Vector3 = camara.global_position
+	var destino: Vector3 = desde - camara.global_basis.z * 250.0
+	var consulta := PhysicsRayQueryParameters3D.create(desde, destino, collision_mask, [get_rid()])
+	var impacto := get_world_3d().direct_space_state.intersect_ray(consulta)
+	if not impacto.is_empty():
+		destino = impacto.position
+	if nueva_bala.global_position.distance_squared_to(destino) > 0.01:
+		nueva_bala.look_at(destino)
 	
 	await get_tree().create_timer(0.2).timeout
 	can_shoot = true
@@ -139,8 +148,8 @@ func iniciar_cinematica_muerte_nave() -> void:
 	await get_tree().create_timer(0.5).timeout
 	
 	var nueva_explosion = explosion_escena.instantiate()
-	nueva_explosion.global_position = global_position
 	get_tree().current_scene.add_child(nueva_explosion)
+	nueva_explosion.global_position = global_position
 	
 	modelo_nave.hide()
 	

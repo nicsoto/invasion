@@ -3,8 +3,13 @@ extends Area3D
 const ReglasCupula = preload("res://terrestre/defensa/reglas_cupula.gd")
 
 var disparador = ""
+var tiempo_restante := 6.0
 
 func _physics_process(delta):
+	tiempo_restante -= delta
+	if tiempo_restante <= 0:
+		queue_free()
+		return
 	var siguiente: Vector3 = global_position - global_basis.z * 40.0 * delta
 	var escudo := ReglasCupula.interceptar(get_tree(), global_position, siguiente, &"espacial")
 	if not escudo.is_empty():
@@ -26,7 +31,7 @@ func _on_body_entered(body):
 	
 	if body.has_method("take_damage"):
 		body.take_damage(25)
-		queue_free()
+	queue_free()
 
 
 func _on_body_shape_entered(body_rid: RID, body: Node3D, body_shape_index: int, local_shape_index: int) -> void:

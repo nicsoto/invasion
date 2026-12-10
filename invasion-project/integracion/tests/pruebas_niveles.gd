@@ -60,6 +60,13 @@ func eliminar_oleada(nivel, plataforma) -> void:
 				atacante.recibir_disparo_desde(1000, nivel.personaje)
 		await physics_frame
 
+func eliminar_naves(nivel) -> void:
+	for i in nivel.total_enemigos_espaciales:
+		nivel.crear_enemigo_espacial(nivel.nave)
+		for enemigo in nivel.enemigos.duplicate():
+			enemigo.take_damage(1000)
+		await pasos(3)
+
 func _ejecutar() -> void:
 	# Menú inicial
 	verificar(ProjectSettings.get_setting("application/run/main_scene") == "uid://daewek8nhinha",
@@ -91,7 +98,10 @@ func _ejecutar() -> void:
 	await bajar_en(nivel, plataforma)
 	verificar(nivel.a_pie and nivel.plataforma_actual == plataforma, "E cerca de la plataforma baja al personaje en ella")
 	await eliminar_oleada(nivel, plataforma)
-	verificar(nivel.terminado and Partida.resultado == "victoria", "Defender la única plataforma gana el nivel 1")
+	verificar(not nivel.terminado and nivel.plataformas_pendientes() == 0,
+		"Defender la torre no gana mientras quedan naves")
+	await eliminar_naves(nivel)
+	verificar(nivel.terminado and Partida.resultado == "victoria", "Completar ambos objetivos gana el nivel 1")
 	await esperar_escena(Partida.MENU)
 	menu = current_scene
 	verificar(menu.victoria_menu.visible and menu.titulo_cleared.visible and not menu.menu_principal.visible,
@@ -146,16 +156,20 @@ func _ejecutar() -> void:
 	verificar(current_scene.scene_file_path == Partida.MENU and current_scene.menu_principal.visible,
 		"M desde la pausa vuelve al menú principal")
 
-	# Nivel 3: tres plataformas, la última da la victoria final
+	# Nivel 3: naves primero; la última plataforma completa la victoria
 	current_scene.jugar_nivel(3)
 	await esperar_escena(Partida.ruta_nivel(3))
 	nivel = current_scene
 	preparar(nivel)
 	verificar(nivel.lista_plataformas.size() == 3, "El nivel 3 tiene tres plataformas repartidas")
+	await eliminar_naves(nivel)
+	verificar(not nivel.terminado, "Eliminar las naves no gana mientras quedan plataformas")
 	for i in range(3):
-		nivel.lista_plataformas[i].defensa_completada.emit()
-		await process_frame
-	verificar(nivel.terminado and Partida.resultado == "victoria", "Defender las tres plataformas gana el nivel 3")
+		if nivel.a_pie:
+			nivel.subir()
+		await bajar_en(nivel, nivel.lista_plataformas[i])
+		await eliminar_oleada(nivel, nivel.lista_plataformas[i])
+	verificar(nivel.terminado and Partida.resultado == "victoria", "Defender las tres plataformas y derrotar las naves gana el nivel 3")
 	await esperar_escena(Partida.MENU)
 	verificar(current_scene.titulo_victoria.visible, "Ganar el último nivel muestra VICTORIA")
 
