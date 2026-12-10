@@ -39,10 +39,6 @@ modulate_color = Color(0.89411765, 0.9882353, 0.7294118, 0.6627451)
 atlas = ExtResource("2_4hy44")
 region = Rect2(856, 2136, 744, 272)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_40soo"]
-atlas = ExtResource("2_4hy44")
-region = Rect2(1520, 1416, 400, 264)
-
 [sub_resource type="AtlasTexture" id="AtlasTexture_4v63h"]
 atlas = ExtResource("2_4hy44")
 region = Rect2(1736, 1696, 200, 208)
@@ -123,6 +119,38 @@ region = Rect2(48, 1368, 1360, 312)
 [sub_resource type="AtlasTexture" id="AtlasTexture_usgnq"]
 atlas = ExtResource("2_4hy44")
 region = Rect2(1296, 32, 336, 328)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_40soo"]
+atlas = ExtResource("2_4hy44")
+region = Rect2(1520, 1416, 400, 264)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ofob6"]
+atlas = ExtResource("2_4hy44")
+region = Rect2(64, 1680, 1344, 304)
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_c12ck"]
+texture = SubResource("AtlasTexture_ofob6")
+modulate_color = Color(0.36078432, 0.22745098, 1, 1)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_l48gv"]
+atlas = ExtResource("2_4hy44")
+region = Rect2(64, 1688, 1336, 304)
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_40soo"]
+texture = SubResource("AtlasTexture_l48gv")
+modulate_color = Color(0.36078432, 0.627451, 1, 1)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ecwwl"]
+atlas = ExtResource("2_4hy44")
+region = Rect2(72, 1696, 1320, 264)
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_2cg6m"]
+texture = SubResource("AtlasTexture_ecwwl")
+modulate_color = Color(0.36078432, 0.43529412, 1, 1)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_t432n"]
+atlas = ExtResource("2_4hy44")
+region = Rect2(56, 1392, 1336, 280)
 
 [node name="Control" type="Control" unique_id=958162143]
 process_mode = 3
@@ -232,23 +260,6 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 texture = SubResource("AtlasTexture_r2hml")
-expand_mode = 1
-
-[node name="TextureRect" type="TextureRect" parent="." unique_id=353339293]
-modulate = Color(1, 1, 1, 0.26666668)
-layout_mode = 1
-anchors_preset = 3
-anchor_left = 1.0
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -345.0
-offset_top = -199.0
-offset_right = 5.0
-offset_bottom = 1.0
-grow_horizontal = 0
-grow_vertical = 0
-texture = SubResource("AtlasTexture_40soo")
 expand_mode = 1
 
 [node name="pelota carga" type="TextureRect" parent="." unique_id=1345436515]
@@ -830,6 +841,104 @@ grow_vertical = 2
 texture = SubResource("AtlasTexture_usgnq")
 expand_mode = 1
 
+[node name="TextureRect" type="TextureRect" parent="." unique_id=353339293]
+modulate = Color(1, 1, 1, 0.26666668)
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -345.0
+offset_top = -199.0
+offset_right = 5.0
+offset_bottom = 1.0
+grow_horizontal = 0
+grow_vertical = 0
+texture = SubResource("AtlasTexture_40soo")
+expand_mode = 1
+
+[node name="creditosmenu" type="TextureRect" parent="." unique_id=1316759506]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -520.0
+offset_top = -288.0
+offset_right = 430.0
+offset_bottom = 212.0
+grow_horizontal = 2
+grow_vertical = 2
+scale = Vector2(1.15, 1.15)
+texture = SubResource("AtlasTexture_eg8xt")
+expand_mode = 1
+
+[node name="Label" type="RichTextLabel" parent="creditosmenu" unique_id=1295520206]
+layout_mode = 0
+offset_left = 55.652176
+offset_top = 76.521736
+offset_right = 890.4348
+offset_bottom = 361.73914
+theme_override_font_sizes/normal_font_size = 28
+theme_override_font_sizes/bold_font_size = 25
+theme_override_font_sizes/bold_italics_font_size = 25
+theme_override_font_sizes/italics_font_size = 25
+theme_override_font_sizes/mono_font_size = 25
+text = "Modelos:
+-Pistola: “Raygun”- Gabriel Valdivia, poly.pizza
+
+Fuentes:
+-Glitch Goblin-GGBotNet
+-FtNeovisionFree-firstype
+
+Background panorámico: 
+Hecho con “SpaceScape”
+
+Sonidos: de Freesound.org
+-Disparo Jugador: FTZ_GC_118_PhaserAttack1.wav-Fantozzi
+-Disparo Enemigo Grande: acid ray gun.wav-djgriffin
+-Disparo Enemigo Chico: Laser Shot Big4-bubaproducer
+-Acelerar/Sprint EXPLDsgn_Engine Ignition Burst.Engine Start.Nitro.Flare.Blast.Explosion 1-3_EM-newlocknew
+-Motor Jugador: spaceship engine idle 3.wav -jerry.berumen
+-Motor Enemigo Grande: Motor Vehiculo Futurista Grande.wav -Pepe827
+-Motor Enemigo Chico: Motor Vehículo Futurista Pequeño -Pepe827
+-Golpear Enemigo: Metallic clunk.wav -michael_grinnell
+-Golpear Jugador: clonk1.aiff -Jetrod
+"
+horizontal_alignment = 1
+
+[node name="Creditos" type="Button" parent="." unique_id=17314259]
+visible = false
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -224.0
+offset_top = -80.0
+offset_right = -24.0
+offset_bottom = -27.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.5647059, 0.92941177, 0.43137255, 1)
+theme_override_font_sizes/font_size = 31
+theme_override_styles/normal = SubResource("StyleBoxTexture_c12ck")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_40soo")
+theme_override_styles/hover = SubResource("StyleBoxTexture_2cg6m")
+text = "Créditos"
+
+[node name="TextureRect" type="TextureRect" parent="Creditos" unique_id=1056456701]
+layout_mode = 0
+offset_left = 1.175
+offset_right = 1337.175
+offset_bottom = 346.66666
+scale = Vector2(0.15, 0.15)
+texture = SubResource("AtlasTexture_t432n")
+
 [connection signal="pressed" from="Menu principal/VBoxContainer/boton niveles" to="." method="_on_boton_niveles_pressed"]
 [connection signal="pressed" from="Menu principal/VBoxContainer/boton controles" to="." method="_on_boton_controles_pressed"]
 [connection signal="pressed" from="Menu principal/VBoxContainer/boton salir" to="." method="_on_boton_salir_pressed"]
@@ -844,3 +953,4 @@ expand_mode = 1
 [connection signal="pressed" from="derrota menu/VBoxContainer/Button2" to="." method="_on_boton_menu_desde_pausa_pressed"]
 [connection signal="pressed" from="victoria menu/VBoxContainer/Button" to="." method="_on_boton_niveles_pressed"]
 [connection signal="pressed" from="victoria menu/VBoxContainer/Button2" to="." method="_on_boton_menu_desde_pausa_pressed"]
+[connection signal="pressed" from="Creditos" to="." method="_on_creditos_pressed"]

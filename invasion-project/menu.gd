@@ -10,6 +10,9 @@ const Partida = preload("res://integracion/partida.gd")
 @onready var titulo_cleared = $cleared
 @onready var titulo_derrota = $DERROTA
 @onready var titulo_victoria = $VICTORIA
+@onready var creditosmenu = $creditosmenu
+@onready var creditos = $Creditos
+
 var finalizada := false
 var fondo: ColorRect
 var detalle: Label
@@ -163,6 +166,7 @@ func volver_al_inicio() -> void:
 	_mostrar_decoracion()
 	$"Menu principal".show()
 	$invasion.show()
+	$Creditos.show()
 
 func mostrar_resultado(victoria: bool, titulo: String, descripcion: String) -> void:
 	finalizada = true
@@ -179,3 +183,10 @@ func mostrar_resultado(victoria: bool, titulo: String, descripcion: String) -> v
 func _mostrar_decoracion() -> void:
 	for nombre in ["TextureRect", "pelota carga", "frametitulo"]:
 		get_node(nombre).show()
+
+
+func _on_creditos_pressed() -> void:
+	_ocultar_paneles()
+	_mostrar_decoracion() 
+	$creditosmenu.show()
+	$back.show()
