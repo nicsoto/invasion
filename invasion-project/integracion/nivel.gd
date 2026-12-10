@@ -6,6 +6,10 @@ const Partida = preload("res://integracion/partida.gd")
 const EnemigoGrande = preload("res://enemigo_grande.tscn")
 const SonidoVictoria = preload("res://Sonido/you win_victory-midi-by-kleber-kgf.mp3")
 const SonidoDerrota = preload("res://Sonido/you lose adamweeden.wav")
+## Modelo nuevo de la base (Antonia). Reemplaza la roca antigua de cada plataforma.
+const ModeloBase = preload("res://basee.tscn")
+## Centro del anillo dentro de basee.tscn, para centrarlo en la plataforma.
+const CENTRO_ANILLO := Vector3(2.31, 0, -0.56)
 
 @export var numero := 1
 @export var max_enemigos_espaciales := 1
@@ -13,6 +17,7 @@ const SonidoDerrota = preload("res://Sonido/you lose adamweeden.wav")
 @export var intervalo_enemigos := 20.0
 @export var distancia_aparicion := 90.0
 @export var espera_resultado := 3.0
+@export var escala_base := 8.0
 ## Margen para orientarse y combatir durante el traslado, sin exigir turbo.
 @export_range(0.0, 60.0) var margen_preparacion := 20.0
 @export_range(1.0, 3.0) var factor_recorrido := 1.5
@@ -51,6 +56,7 @@ var _salud_torre_anterior := 0
 func _ready():
 	for plataforma in lista_plataformas:
 		plataforma.add_to_group("plataforma_aterrizaje")
+		vestir_plataforma(plataforma)
 	super._ready()
 	Partida.nivel_actual = numero
 	Partida.resultado = ""
@@ -73,6 +79,39 @@ func _ready():
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	activar_plataforma(0)
 	_actualizar_hud(0)
+
+func vestir_plataforma(plataforma: Node3D):
+	# Solo cambia la apariencia: la colisión del suelo, la torre y la cúpula no se tocan.
+	for ruta in ["Asteroide/Mesh", "RocasInferiores"]:
+		var viejo = plataforma.get_node_or_null(ruta)
+		if viejo:
+			viejo.hide()
+	# Piso metálico donde antes estaba la cara superior de la roca (mismo radio que la colisión).
+	var piso := MeshInstance3D.new()
+	piso.name = "PisoBase"
+	var malla := CylinderMesh.new()
+	malla.top_radius = 18.0
+	malla.bottom_radius = 17.0
+	malla.height = 0.6
+	malla.radial_segments = 64
+	piso.mesh = malla
+	var material := StandardMaterial3D.new()
+	material.albedo_color = Color(0.2, 0.25, 0.24)
+	material.metallic = 0.7
+	material.roughness = 0.45
+	piso.material_override = material
+	piso.position.y = -0.3
+	plataforma.add_child(piso)
+	# El anillo queda justo bajo el piso y la aguja central cuelga hacia abajo, lejos de la torre.
+	var base := ModeloBase.instantiate()
+	base.name = "ModeloBase"
+	base.scale = Vector3.ONE * escala_base
+	base.position = Vector3(-CENTRO_ANILLO.x * escala_base, 0.9, -CENTRO_ANILLO.z * escala_base)
+	plataforma.add_child(base)
+	for nombre in ["Mesh", "Mesh2", "Mesh5"]:
+		var aguja = base.get_node_or_null("basee/" + nombre)
+		if aguja:
+			aguja.position.y -= 1.21
 
 func plataforma_activa() -> Node3D:
 	return lista_plataformas[indice_activa]
