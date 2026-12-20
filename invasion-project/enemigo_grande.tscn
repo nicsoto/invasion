@@ -59,6 +59,7 @@ material = SubResource("StandardMaterial3D_mtxbc")
 size = Vector3(3, 0.2, 0.2)
 
 [node name="EnemigoGrande" type="CharacterBody3D" unique_id=972580961 groups=["enemigo"]]
+collision_mask = 257
 script = ExtResource("1_redfx")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=1578729434]

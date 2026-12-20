@@ -3,6 +3,8 @@ extends CharacterBody3D
 signal derrotado
 signal disparo_terrestre_bloqueado
 
+const MARGEN_APARICION := 8.0 # Espacio para el casco al orientarse hacia el jugador.
+
 var salud = 100
 var velocidad = 8.0
 var jugador = null
@@ -22,6 +24,14 @@ var can_shoot = true
 func _ready():
 	jugador = get_tree().get_first_node_in_group("jugador")
 	barra_vida_3d.material_override = barra_vida_3d.get_active_material(0).duplicate()
+
+func aparecer_en(punto: Vector3) -> void:
+	# Asignar una posición directamente se salta las colisiones de move_and_slide.
+	for cupula in get_tree().get_nodes_in_group("cupula_defensa"):
+		var distancia: float = cupula.radio + MARGEN_APARICION
+		if cupula.habilitada and punto.distance_to(cupula.global_position) < distancia:
+			punto.y = cupula.global_position.y + distancia
+	global_position = punto
 
 func _physics_process(delta):
 	if salud <= 0:

@@ -131,8 +131,7 @@ func activar_plataforma(indice: int):
 	plataforma.iniciar()
 
 func calcular_preparacion(plataforma: Node3D) -> float:
-	var destino: Vector3 = plataforma.get_node("PuntoNave").global_position
-	var distancia_vuelo := maxf(0, nave.global_position.distance_to(destino) - distancia_para_bajar)
+	var distancia_vuelo := maxf(0, distancia_a_plataforma(plataforma) - distancia_para_bajar)
 	var viaje := distancia_vuelo / maxf(nave.vel_normal, 1.0)
 	if a_pie:
 		var distancia_retorno := maxf(0, personaje.global_position.distance_to(nave.global_position) - distancia_para_subir)
@@ -212,7 +211,7 @@ func crear_enemigo_espacial(blanco: Node3D):
 	enemigo.disparo_terrestre_bloqueado.connect(_al_bloquear_disparo_terrestre)
 	naves_generadas += 1
 	add_child(enemigo)
-	enemigo.global_position = blanco.global_position + desvio
+	enemigo.aparecer_en(blanco.global_position + desvio)
 	enemigo.jugador = blanco
 	enemigos.append(enemigo)
 
@@ -274,6 +273,10 @@ func _actualizar_hud(delta):
 	mira.visible = not a_pie or (not personaje.en_transicion and not personaje.esta_muerto)
 	mira.text = "×" if _impacto > 0 else "+"
 	mira.modulate = Color(0.55, 1, 0.12) if _impacto > 0 else Color.WHITE
+	# Al apuntar con clic derecho la mira se achica para marcar el zoom.
+	var zoom := smoothstep(0.0, 1.0, personaje.progreso_apuntado) if a_pie else 0.0
+	mira.pivot_offset = mira.size / 2
+	mira.scale = Vector2.ONE * lerpf(1.0, 0.65, zoom)
 	texto_piloto.text = ("A PIE  ·  SALUD %d" % personaje.salud) if a_pie else ("NAVE  ·  SALUD %d" % nave.salud)
 	var en_esta_plataforma = plataforma_actual == plataforma
 	texto_torre.visible = plataformas_pendientes() > 0
@@ -320,7 +323,7 @@ func _actualizar_hud(delta):
 		else:
 			aviso.text = "Refuerzos enemigos en %d s" % maxi(0, ceili(intervalo_enemigos - _tiempo_enemigo))
 	elif not a_pie and not nave_cerca_del_asteroide():
-		var distancia = nave.global_position.distance_to(plataforma.get_node("PuntoNave").global_position)
+		var distancia = distancia_a_plataforma(plataforma)
 		aviso.text = "Plataforma %d: %d m" % [indice_activa + 1, distancia]
 
 func _al_cambiar_torre(actual: int, maxima: int, indice: int):

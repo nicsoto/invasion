@@ -39,7 +39,7 @@ func _ready():
 	detalle.offset_top = -82
 	detalle.offset_bottom = -12
 	$Label.text = "WASD: moverse\nMouse: apuntar\nClic izquierdo: disparar\nE: bajar / subir a la nave"
-	$Label2.text = "Nave: Espacio / Q subir / bajar\nA pie: Espacio saltar, Shift correr\nP / Escape: pausa\nR: reiniciar nivel"
+	$Label2.text = "Nave: Espacio / Q subir / bajar\nA pie: Espacio saltar, Shift correr\nClic derecho: apuntar con zoom\nP / Escape: pausa\nR: reiniciar nivel"
 	$"pausamenu/VBoxContainer/Button".text = "Continuar"
 	if en_partida:
 		fondo_3d.process_mode = Node.PROCESS_MODE_DISABLED

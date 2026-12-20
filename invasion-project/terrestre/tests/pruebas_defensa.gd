@@ -4,6 +4,7 @@ extends SceneTree
 const Plataforma = preload("res://terrestre/defensa/plataforma_defensa.tscn")
 const Personaje = preload("res://terrestre/personaje.tscn")
 const Atacante = preload("res://terrestre/defensa/atacante_torre.tscn")
+const NaveGrande = preload("res://enemigo_grande.tscn")
 const Bala = preload("res://bala.tscn")
 const Demo = preload("res://terrestre/defensa/demo_defensa.tscn")
 
@@ -74,8 +75,18 @@ func ejecutar() -> void:
 	mundo.add_child(bala)
 	bala.global_position = Vector3(0, 3, 30)
 	bala._physics_process(2.0)
-	verificar(bala.is_queued_for_deletion() and bala.global_position.z > 18,
+	verificar(bala.is_queued_for_deletion() and is_equal_approx(cupula.to_local(bala.global_position).length(), cupula.radio),
 		"La bala real de la nave se consume al golpear la cúpula")
+
+	var grande = NaveGrande.instantiate()
+	mundo.add_child(grande)
+	grande.aparecer_en(cupula.global_position + Vector3.UP)
+	verificar(not cupula.contiene(grande.global_position), "Una nave grande no aparece dentro del domo")
+	grande.global_position = cupula.to_global(Vector3(0, 9, 35))
+	var choque = grande.move_and_collide(Vector3.FORWARD * 30)
+	verificar(choque != null and choque.get_collider() == cupula and not cupula.contiene(grande.global_position),
+		"El domo detiene a la nave grande antes de que entre")
+	grande.free()
 
 	var jugador = Personaje.instantiate()
 	jugador.position = Vector3(0, 0.2, 10)
@@ -86,6 +97,9 @@ func ejecutar() -> void:
 	mundo.add_child(enemigo)
 	enemigo.set_physics_process(false)
 	await pasos(20)
+	var desde := Transform3D(Basis.IDENTITY, cupula.to_global(Vector3(0, 9, 35)))
+	verificar(not jugador.test_move(desde, Vector3.FORWARD * 30) and not enemigo.test_move(desde, Vector3.FORWARD * 30),
+		"El personaje y los asaltantes pequeños pueden cruzar el domo")
 	jugador.camara.look_at(enemigo.global_position)
 	jugador.disparar()
 	verificar(enemigo.salud == 50, "Un disparo terrestre real desde dentro daña al asaltante")
@@ -124,10 +138,19 @@ func ejecutar() -> void:
 	await pasos(5)
 	verificar(not juego.a_pie and defensa.generados == 1,
 		"La oleada empieza aunque el jugador permanezca en la nave")
-	juego.nave.global_position = juego.punto_nave.global_position + Vector3(0, 5, 8)
+	juego.nave.global_position = defensa.cupula.to_global(Vector3(0, 35, 0))
+	juego.nave.esta_sprinteando = true
+	Input.action_press("descender")
+	await pasos(35)
+	Input.action_release("descender")
+	var altura: float = defensa.cupula.to_local(juego.nave.global_position).y
+	verificar(altura >= defensa.cupula.radio and juego.nave_cerca_del_asteroide(),
+		"El domo detiene el descenso con turbo y permite aterrizar desde arriba")
 	await tecla(KEY_E)
 	await pasos(10)
 	verificar(juego.a_pie and juego.personaje.activo, "E permite bajar en la nueva plataforma")
+	verificar(not defensa.cupula.contiene(juego.nave.global_position) and juego.personaje_cerca_de_la_nave(),
+		"La nave queda fuera del domo y al alcance del piloto al bajar")
 	var primero = defensa.atacantes.get_child(0)
 	primero.set_physics_process(false)
 	primero.global_position = defensa.to_global(Vector3(-4, 2.5, 6))

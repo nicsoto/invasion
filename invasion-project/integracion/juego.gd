@@ -31,11 +31,19 @@ func plataformas() -> Array:
 		lista = [get_node("BaseAsteroide")]
 	return lista
 
+func distancia_a_plataforma(plataforma: Node3D) -> float:
+	var distancia: float = nave.global_position.distance_to(plataforma.get_node("PuntoNave").global_position)
+	# También se puede bajar al acercarse por el lado opuesto del domo.
+	var cupula = plataforma.get_node_or_null("Cupula")
+	if cupula and cupula.habilitada:
+		distancia = minf(distancia, nave.global_position.distance_to(cupula.global_position))
+	return distancia
+
 func plataforma_mas_cercana() -> Node3D:
 	var mejor: Node3D = null
 	var mejor_distancia := INF
 	for plataforma in plataformas():
-		var distancia = nave.global_position.distance_to(plataforma.get_node("PuntoNave").global_position)
+		var distancia = distancia_a_plataforma(plataforma)
 		if distancia < mejor_distancia:
 			mejor = plataforma
 			mejor_distancia = distancia
@@ -61,7 +69,7 @@ func _process(_delta):
 		if nave_cerca_del_asteroide():
 			aviso.text = "E: aterrizar y bajar"
 		else:
-			var distancia = nave.global_position.distance_to(punto_nave.global_position)
+			var distancia = distancia_a_plataforma(plataforma_actual)
 			aviso.text = "Zona de aterrizaje: %d m" % distancia
 
 func _unhandled_input(event):
@@ -72,7 +80,7 @@ func _unhandled_input(event):
 		bajar()
 
 func nave_cerca_del_asteroide() -> bool:
-	return nave.global_position.distance_to(punto_nave.global_position) <= distancia_para_bajar
+	return distancia_a_plataforma(plataforma_actual) <= distancia_para_bajar
 
 func personaje_cerca_de_la_nave() -> bool:
 	return personaje.global_position.distance_to(nave.global_position) <= distancia_para_subir
