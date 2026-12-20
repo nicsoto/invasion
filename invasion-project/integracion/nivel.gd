@@ -10,7 +10,8 @@ const SonidoDerrota = preload("res://Sonido/you lose adamweeden.wav")
 const ModeloBase = preload("res://basee.tscn")
 ## Centro del anillo dentro de basee.tscn, para centrarlo en la plataforma.
 const CENTRO_ANILLO := Vector3(2.31, 0, -0.56)
-
+const MenuPausa = preload("res://menu.tscn")
+var menu_pausa: Control
 @export var numero := 1
 @export var max_enemigos_espaciales := 1
 @export_range(1, 30) var total_enemigos_espaciales := 2
@@ -79,6 +80,15 @@ func _ready():
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	activar_plataforma(0)
 	_actualizar_hud(0)
+	var capa_pausa := CanvasLayer.new()
+	capa_pausa.layer = 100
+	capa_pausa.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(capa_pausa)
+
+	menu_pausa = MenuPausa.instantiate()
+	menu_pausa.en_partida = true
+	menu_pausa.process_mode = Node.PROCESS_MODE_ALWAYS
+	capa_pausa.add_child(menu_pausa)
 
 func vestir_plataforma(plataforma: Node3D):
 	for ruta in ["Asteroide/Mesh", "RocasInferiores"]:
@@ -147,21 +157,16 @@ func _input(event: InputEvent) -> void:
 	if event.physical_keycode == KEY_P or event.physical_keycode == KEY_ESCAPE:
 		get_viewport().set_input_as_handled()
 		alternar_pausa()
-	elif event.physical_keycode == KEY_R and get_tree().paused:
-		get_viewport().set_input_as_handled()
-		get_tree().paused = false
-		get_tree().reload_current_scene()
-	elif event.physical_keycode == KEY_M and get_tree().paused:
-		get_viewport().set_input_as_handled()
-		get_tree().paused = false
-		Partida.resultado = ""
-		get_tree().change_scene_to_file(Partida.MENU)
 
 func alternar_pausa():
-	get_tree().paused = not get_tree().paused
-	velo.visible = get_tree().paused
-	resultado.text = "PAUSA\n\nP: continuar  ·  R: reiniciar nivel  ·  M: volver al menú" if get_tree().paused else ""
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if get_tree().paused else Input.MOUSE_MODE_CAPTURED
+	if menu_pausa:
+		menu_pausa.alternar_pausa()
+		var pausado := get_tree().paused
+		$HUD.visible = not pausado
+		if aviso:
+			aviso.visible = not pausado
+		if mira:
+			mira.visible = not pausado
 
 func _unhandled_input(event):
 	if terminado or get_tree().paused:

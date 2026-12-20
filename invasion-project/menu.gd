@@ -40,7 +40,6 @@ func _ready():
 	detalle.offset_bottom = -12
 	$Label.text = "WASD: moverse\nMouse: apuntar\nClic izquierdo: disparar\nE: bajar / subir a la nave"
 	$Label2.text = "Nave: Espacio / Q subir / bajar\nA pie: Espacio saltar, Shift correr\nClic derecho: apuntar con zoom\nP / Escape: pausa\nR: reiniciar nivel"
-	$"pausamenu/VBoxContainer/Button".text = "Continuar"
 	if en_partida:
 		fondo_3d.process_mode = Node.PROCESS_MODE_DISABLED
 		fondo_3d.get_node("SubViewport").render_target_update_mode = SubViewport.UPDATE_DISABLED
@@ -184,9 +183,8 @@ func _mostrar_decoracion() -> void:
 	for nombre in ["TextureRect", "pelota carga", "frametitulo"]:
 		get_node(nombre).show()
 
-
 func _on_creditos_pressed() -> void:
 	_ocultar_paneles()
-	_mostrar_decoracion() 
+	_mostrar_decoracion()
 	$creditosmenu.show()
 	$back.show()
