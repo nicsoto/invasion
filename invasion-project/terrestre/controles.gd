@@ -20,3 +20,8 @@ static func registrar() -> void:
 		var evento := InputEventMouseButton.new()
 		evento.button_index = MOUSE_BUTTON_LEFT
 		InputMap.action_add_event("pie_disparar", evento)
+	if not InputMap.has_action("pie_apuntar"):
+		InputMap.add_action("pie_apuntar")
+		var evento := InputEventMouseButton.new()
+		evento.button_index = MOUSE_BUTTON_RIGHT
+		InputMap.action_add_event("pie_apuntar", evento)

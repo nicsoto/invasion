@@ -6,6 +6,7 @@ signal murio
 signal disparo_realizado(acerto: bool)
 signal interaccion_solicitada(personaje: Node3D)
 signal bajada_finalizada
+signal apuntado_cambiado(apuntando: bool)
 
 const Controles = preload("res://terrestre/controles.gd")
 const Trazo = preload("res://terrestre/trazo.gd")
@@ -36,6 +37,17 @@ const Explosion = preload("res://explosion.tscn")
 @export var fuerza_retroceso := 0.15
 @export var tiempo_retroceso := 0.05
 @export var tiempo_recuperacion := 0.15
+@export_group("Apuntado (clic derecho)")
+## Campo de visión al apuntar; menor que el normal = más zoom.
+@export var fov_apuntado := 40.0
+## Segundos que tarda en entrar o salir del zoom.
+@export var tiempo_zoom := 0.15
+## Cuánto se mueve el arma hacia el centro de la pantalla al apuntar.
+@export var desplazamiento_arma_apuntado := Vector3(0.31, 0.07, -0.7)
+## Multiplica la sensibilidad del mouse al apuntar, para afinar la puntería.
+@export var factor_sensibilidad_apuntado := 0.45
+## Velocidad máxima al caminar apuntando (no se puede correr).
+@export var velocidad_apuntado := 4.0
 
 var salud: int
 var esta_muerto := false
@@ -52,6 +64,13 @@ var _retroceso: Tween
 var _nave_bajada: Node3D
 var _reloj_muerte: Timer
 var _fase_muerte := 0
+var apuntando := false
+## 0 = sin zoom, 1 = zoom completo.
+var progreso_apuntado := 0.0
+var _fov_normal := 0.0
+var _posicion_original_canon: Vector3
+var _retroceso_z := 0.0
+var _vineta: TextureRect
 
 @onready var cabeza: Node3D = $Cabeza
 @onready var camara: Camera3D = $Cabeza/Camera3D
@@ -75,6 +94,9 @@ func _ready() -> void:
 	salud = salud_maxima
 	_posicion_original_camara = camara.position
 	_posicion_original_arma = arma.position
+	_posicion_original_canon = canon.position
+	_fov_normal = camara.fov
+	_crear_vineta()
 	animador.animation_finished.connect(_al_terminar_animacion)
 	cinematica.hide()
 	_reloj_muerte = Timer.new()
@@ -138,6 +160,7 @@ func set_activo(valor: bool, tomar_camara: bool = true) -> void:
 	_recarga = 0.0
 	_margen_salto = 0.0
 	_salto_pendiente = 0.0
+	_reiniciar_apuntado()
 	visible = activo
 	colision.set_deferred("disabled", not activo)
 	sonido_pasos.stop()
@@ -160,8 +183,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not activo or not _control_habilitado:
 		return
 	if event is InputEventMouseMotion:
-		rotate_y(-event.relative.x * sensibilidad)
-		cabeza.rotation.x = clampf(cabeza.rotation.x - event.relative.y * sensibilidad,
+		var sens := sensibilidad * lerpf(1.0, factor_sensibilidad_apuntado, _suavizado_apuntado())
+		rotate_y(-event.relative.x * sens)
+		cabeza.rotation.x = clampf(cabeza.rotation.x - event.relative.y * sens,
 			deg_to_rad(-65), deg_to_rad(65))
 	if event.is_action_pressed("pie_interactuar") and not event.is_echo():
 		interaccion_solicitada.emit(self)
@@ -177,7 +201,10 @@ func _physics_process(delta: float) -> void:
 	if _control_habilitado:
 		entrada = Input.get_vector("pie_izquierda", "pie_derecha", "pie_adelante", "pie_atras")
 	var direccion := global_basis * Vector3(entrada.x, 0, entrada.y)
-	var rapidez := velocidad_carrera if _control_habilitado and Input.is_action_pressed("pie_correr") else velocidad
+	var corriendo := _control_habilitado and Input.is_action_pressed("pie_correr") and not apuntando
+	var rapidez := velocidad_carrera if corriendo else velocidad
+	if apuntando:
+		rapidez = minf(rapidez, velocidad_apuntado)
 	velocity.x = move_toward(velocity.x, direccion.x * rapidez, aceleracion * delta)
 	velocity.z = move_toward(velocity.z, direccion.z * rapidez, aceleracion * delta)
 	_margen_salto = 0.12 if is_on_floor() else maxf(0, _margen_salto - delta)
@@ -268,7 +295,8 @@ func _aplicar_headbob(delta: float) -> void:
 	var vel_plana := Vector2(velocity.x, velocity.z).length()
 	if _control_habilitado and is_on_floor() and vel_plana > 0.5:
 		_tiempo_bob += delta * vel_plana * frecuencia_bob
-		var amplitud := amplitud_correr if Input.is_action_pressed("pie_correr") else amplitud_caminar
+		var amplitud := amplitud_correr if Input.is_action_pressed("pie_correr") and not apuntando else amplitud_caminar
+		amplitud *= 1.0 - 0.75 * _suavizado_apuntado()
 		if sin(_tiempo_bob) < -0.95 and not sonido_pasos.playing:
 			sonido_pasos.pitch_scale = randf_range(0.9, 1.1)
 			sonido_pasos.play()
@@ -281,6 +309,75 @@ func _aplicar_retroceso_arma() -> void:
 	if _retroceso and _retroceso.is_valid():
 		_retroceso.kill()
 	_retroceso = create_tween()
-	var atras := _posicion_original_arma + Vector3(0, 0, fuerza_retroceso)
-	_retroceso.tween_property(arma, "position", atras, tiempo_retroceso).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	_retroceso.tween_property(arma, "position", _posicion_original_arma, tiempo_recuperacion).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	# Se anima solo el desplazamiento hacia atrás; _colocar_arma lo suma a la posición
+	# normal o a la de apuntado, así el retroceso funciona igual con y sin zoom.
+	_retroceso.tween_property(self, "_retroceso_z", fuerza_retroceso, tiempo_retroceso).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	_retroceso.tween_property(self, "_retroceso_z", 0.0, tiempo_recuperacion).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+# --- Apuntado con zoom (clic derecho) ---
+
+func _process(delta: float) -> void:
+	if not activo or esta_muerto:
+		return
+	_actualizar_apuntado(delta)
+
+func _actualizar_apuntado(delta: float) -> void:
+	var quiere := _control_habilitado and not en_transicion and Input.is_action_pressed("pie_apuntar")
+	if quiere != apuntando:
+		apuntando = quiere
+		apuntado_cambiado.emit(apuntando)
+	var objetivo := 1.0 if apuntando else 0.0
+	progreso_apuntado = move_toward(progreso_apuntado, objetivo, delta / maxf(tiempo_zoom, 0.001))
+	_aplicar_apuntado()
+
+func _suavizado_apuntado() -> float:
+	return smoothstep(0.0, 1.0, progreso_apuntado)
+
+func _aplicar_apuntado() -> void:
+	var t := _suavizado_apuntado()
+	camara.fov = lerpf(_fov_normal, fov_apuntado, t)
+	_colocar_arma(t)
+	if _vineta:
+		_vineta.visible = t > 0.01
+		_vineta.modulate.a = t
+
+func _colocar_arma(t: float) -> void:
+	var desplazamiento := desplazamiento_arma_apuntado * t
+	arma.position = _posicion_original_arma + desplazamiento + Vector3(0, 0, _retroceso_z)
+	# El trazo del disparo sale del cañón, que acompaña al arma.
+	canon.position = _posicion_original_canon + desplazamiento
+
+func _reiniciar_apuntado() -> void:
+	if apuntando:
+		apuntando = false
+		apuntado_cambiado.emit(false)
+	progreso_apuntado = 0.0
+	_retroceso_z = 0.0
+	if _fov_normal > 0.0:
+		_aplicar_apuntado()
+
+func _crear_vineta() -> void:
+	# Bordes oscurecidos mientras se apunta; queda bajo el HUD de cada escena.
+	var gradiente := Gradient.new()
+	gradiente.offsets = PackedFloat32Array([0.0, 0.62, 1.0])
+	gradiente.colors = PackedColorArray([Color(0, 0, 0, 0), Color(0, 0, 0, 0), Color(0, 0.03, 0.02, 0.8)])
+	var textura := GradientTexture2D.new()
+	textura.gradient = gradiente
+	textura.fill = GradientTexture2D.FILL_RADIAL
+	textura.fill_from = Vector2(0.5, 0.5)
+	textura.fill_to = Vector2(1.0, 0.5)
+	textura.width = 256
+	textura.height = 256
+	var capa := CanvasLayer.new()
+	capa.name = "CapaApuntado"
+	capa.layer = 0
+	add_child(capa)
+	_vineta = TextureRect.new()
+	_vineta.name = "Vineta"
+	_vineta.texture = textura
+	_vineta.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_vineta.stretch_mode = TextureRect.STRETCH_SCALE
+	_vineta.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_vineta.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_vineta.visible = false
+	capa.add_child(_vineta)
