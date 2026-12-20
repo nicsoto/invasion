@@ -273,6 +273,10 @@ func _actualizar_hud(delta):
 	mira.visible = not a_pie or (not personaje.en_transicion and not personaje.esta_muerto)
 	mira.text = "×" if _impacto > 0 else "+"
 	mira.modulate = Color(0.55, 1, 0.12) if _impacto > 0 else Color.WHITE
+	# Al apuntar con clic derecho la mira se achica para marcar el zoom.
+	var zoom := smoothstep(0.0, 1.0, personaje.progreso_apuntado) if a_pie else 0.0
+	mira.pivot_offset = mira.size / 2
+	mira.scale = Vector2.ONE * lerpf(1.0, 0.65, zoom)
 	texto_piloto.text = ("A PIE  ·  SALUD %d" % personaje.salud) if a_pie else ("NAVE  ·  SALUD %d" % nave.salud)
 	var en_esta_plataforma = plataforma_actual == plataforma
 	texto_torre.visible = plataformas_pendientes() > 0
