@@ -1,18 +1,33 @@
-extends Node3D
-## Semiesfera cerrada: permite ataques pequeños y disparos terrestres desde dentro.
+extends StaticBody3D
+## Solo la nave del jugador y las naves grandes chocan con esta capa.
 
 signal disparo_bloqueado
 
 @export_range(1.0, 100.0) var radio := 19.5
-@export var habilitada := true
+@export var habilitada := true:
+	set(valor):
+		habilitada = valor
+		if is_node_ready():
+			_barrera.set_deferred("disabled", not valor)
 
 var _flash := 0.0
+var _barrera := CollisionShape3D.new()
 @onready var visual: MeshInstance3D = $Visual
 
 func _ready() -> void:
 	add_to_group("cupula_defensa")
 	visual.material_override = visual.material_override.duplicate()
 	visual.scale = Vector3.ONE * radio
+	# El shader oculta la mitad inferior de la esfera. La colisión termina en el piso.
+	var domo := SphereMesh.new()
+	domo.is_hemisphere = true
+	domo.radius = radio
+	domo.height = radio
+	domo.radial_segments = 32
+	domo.rings = 13
+	_barrera.shape = domo.create_convex_shape()
+	_barrera.disabled = not habilitada
+	add_child(_barrera)
 
 func _process(delta: float) -> void:
 	_flash = maxf(_flash - delta * 3.0, 0.0)

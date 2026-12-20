@@ -44,7 +44,7 @@ func _crear_nave_enemiga() -> void:
 	enemigo_actual = EnemigoEspacial.instantiate()
 	add_child(enemigo_actual)
 	# Aparece frente a la mirada, sin superponerse al jugador.
-	enemigo_actual.global_position = nave.camara.global_position - nave.camara.global_basis.z * 45.0
+	enemigo_actual.aparecer_en(nave.camara.global_position - nave.camara.global_basis.z * 45.0)
 	enemigo_actual.derrotado.connect(_al_derrotar_nave)
 
 func _al_derrotar_nave() -> void:

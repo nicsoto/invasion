@@ -14,4 +14,4 @@ func _process(delta):
 		add_child(nuevo_enemigo)
 		
 		var posicion_x = randf_range(-15.0, 15.0)
-		nuevo_enemigo.global_position = Vector3(posicion_x, 0, -40)
+		nuevo_enemigo.aparecer_en(Vector3(posicion_x, 0, -40))

@@ -131,8 +131,7 @@ func activar_plataforma(indice: int):
 	plataforma.iniciar()
 
 func calcular_preparacion(plataforma: Node3D) -> float:
-	var destino: Vector3 = plataforma.get_node("PuntoNave").global_position
-	var distancia_vuelo := maxf(0, nave.global_position.distance_to(destino) - distancia_para_bajar)
+	var distancia_vuelo := maxf(0, distancia_a_plataforma(plataforma) - distancia_para_bajar)
 	var viaje := distancia_vuelo / maxf(nave.vel_normal, 1.0)
 	if a_pie:
 		var distancia_retorno := maxf(0, personaje.global_position.distance_to(nave.global_position) - distancia_para_subir)
@@ -212,7 +211,7 @@ func crear_enemigo_espacial(blanco: Node3D):
 	enemigo.disparo_terrestre_bloqueado.connect(_al_bloquear_disparo_terrestre)
 	naves_generadas += 1
 	add_child(enemigo)
-	enemigo.global_position = blanco.global_position + desvio
+	enemigo.aparecer_en(blanco.global_position + desvio)
 	enemigo.jugador = blanco
 	enemigos.append(enemigo)
 
@@ -320,7 +319,7 @@ func _actualizar_hud(delta):
 		else:
 			aviso.text = "Refuerzos enemigos en %d s" % maxi(0, ceili(intervalo_enemigos - _tiempo_enemigo))
 	elif not a_pie and not nave_cerca_del_asteroide():
-		var distancia = nave.global_position.distance_to(plataforma.get_node("PuntoNave").global_position)
+		var distancia = distancia_a_plataforma(plataforma)
 		aviso.text = "Plataforma %d: %d m" % [indice_activa + 1, distancia]
 
 func _al_cambiar_torre(actual: int, maxima: int, indice: int):
