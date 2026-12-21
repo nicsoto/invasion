@@ -516,6 +516,7 @@ bones/16/rotation = Quaternion(-0.6142, 0.4073019, 0.33131868, 0.58914465)
 bones/16/scale = Vector3(1, 0.9999999, 0.99999976)
 
 [node name="Cube_001" type="MeshInstance3D" parent="chata/Armature/Skeleton3D" unique_id=1664134625]
+layers = 2
 mesh = SubResource("ArrayMesh_wuq1t")
 skin = SubResource("Skin_7rsfu")
 skeleton = NodePath("..")
@@ -539,6 +540,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0420327, 0.3132398)
 [node name="Camera3D" type="Camera3D" parent="Head" unique_id=1130481708]
 transform = Transform3D(1, 0, 0, 0, 0.9468327, 0.3217265, 0, -0.3217265, 0.9468327, 0, 2.78083, 1.9575112)
 fov = 60.870388
+
+[node name="CamaraCabina" type="Camera3D" parent="Head"]
+position = Vector3(0, 0.55, -1.45)
+cull_mask = 1048573
 
 [node name="Canon" type="Marker3D" parent="Head" unique_id=584390955]
 transform = Transform3D(1, 0, 1.7484555e-07, 0, 1, 0, -1.7484555e-07, 0, 1, 0, -0.4069277, -4.850792)

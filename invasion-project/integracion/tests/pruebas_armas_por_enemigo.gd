@@ -37,7 +37,13 @@ func _ejecutar() -> void:
 	nivel.nave.disparar()
 	await pasos(70)
 	verificar(enemigo.salud == 75, "La bala real de la nave sí daña al enemigo grande")
-	for i in 3:
+	await tecla(KEY_C)
+	nivel.nave.camara.look_at(enemigo.get_node("CollisionShape3D").global_position)
+	nivel.nave.disparar()
+	await pasos(70)
+	verificar(nivel.nave.camara_cabina.current and enemigo.salud == 50,
+		"En primera persona el disparo también alcanza el blanco de la mira")
+	for i in 2:
 		nivel.nave.disparar()
 		await pasos(70)
 	verificar(not is_instance_valid(enemigo) and nivel.naves_derrotadas == 1,

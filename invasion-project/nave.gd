@@ -20,14 +20,17 @@ var sensibilidad = 0.004
 
 @onready var head = $Head
 @onready var canon = $Head/Canon
-@onready var camara = $Head/Camera3D
+@onready var camara_exterior: Camera3D = $Head/Camera3D
+@onready var camara_cabina: Camera3D = $Head/CamaraCabina
+@onready var camara: Camera3D = camara_exterior
 
 @onready var sonido_disparo: AudioStreamPlayer3D = $SonidoDisparoNaveJugador
 
 #muerte
 @onready var camara_muerte: Camera3D = $CamaraMuerte
 @onready var modelo_nave: Node3D = $chata
-@onready var camara_nave: Camera3D = $Head/Camera3D
+@onready var _pose_exterior := modelo_nave.transform
+@onready var _pose_desde_cabina: Transform3D = head.transform.affine_inverse() * _pose_exterior
 
 var explosion_escena = preload("res://explosion.tscn")
 var esta_muerto := false
@@ -53,11 +56,18 @@ func _unhandled_input(event):
 		return
 	if not esta_activa:
 		return
-	
+
+	if event.is_action_pressed("cambiar_camara"):
+		camara = camara_cabina if camara == camara_exterior else camara_exterior
+		_actualizar_modelo()
+		camara.make_current()
+		get_viewport().set_input_as_handled()
+
 	if event is InputEventMouseMotion:
 		rotate_y(-event.relative.x * sensibilidad)
 		head.rotate_x(-event.relative.y * sensibilidad)
 		head.rotation.x = clamp(head.rotation.x, deg_to_rad(-60), deg_to_rad(60))
+		_actualizar_modelo()
 
 	# Sprint
 	if event.is_action_pressed("arriba"):
@@ -68,6 +78,13 @@ func _unhandled_input(event):
 		
 	if event.is_action_released("arriba"):
 		esta_sprinteando = false
+
+func _actualizar_modelo() -> void:
+	# En cabina la proa acompaña la mira, incluso al apuntar hacia abajo.
+	if esta_activa and camara == camara_cabina:
+		modelo_nave.transform = head.transform * _pose_desde_cabina
+	else:
+		modelo_nave.transform = _pose_exterior
 
 func _physics_process(delta):
 	if esta_muerto:
@@ -140,8 +157,8 @@ func iniciar_cinematica_muerte_nave() -> void:
 	esta_muerto = true
 	esta_activa = false
 	
-	camara_nave.current = false
-	camara_muerte.current = true
+	_actualizar_modelo()
+	camara_muerte.make_current()
 	
 	velocity = Vector3(0.5, 0.2, 0)
 	
@@ -163,6 +180,7 @@ func mostrar_menu_muerte():
 
 func set_activa(valor: bool):
 	esta_activa = valor
+	_actualizar_modelo()
 	velocity = Vector3.ZERO
 	esta_sprinteando = false
 	barra_salud.visible = valor

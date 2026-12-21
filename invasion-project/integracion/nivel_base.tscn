@@ -207,7 +207,7 @@ offset_right = -24.0
 offset_bottom = -8.0
 theme_override_font_sizes/font_size = 15
 text = "WASD: moverse  ·  Mouse: apuntar  ·  Clic: disparar  ·  E: bajar / subir  ·  P o Esc: pausa (R reiniciar, M menú)
-Nave: Espacio / Q subir / bajar, doble W turbo  ·  A pie: Espacio saltar / Shift correr / Clic der. apuntar con zoom"
+Nave: C cambiar cámara / Espacio y Q subir y bajar / doble W turbo  ·  A pie: Espacio saltar / Shift correr / Clic derecho apuntar con zoom"
 vertical_alignment = 1
 
 [node name="Velo" type="ColorRect" parent="HUD" unique_id=116691804]
