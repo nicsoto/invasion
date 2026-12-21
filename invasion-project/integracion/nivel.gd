@@ -87,7 +87,7 @@ func _ready():
 
 	menu_pausa = MenuPausa.instantiate()
 	menu_pausa.en_partida = true
-	menu_pausa.process_mode = Node.PROCESS_MODE_ALWAYS
+	menu_pausa.pausa_cambiada.connect(func(pausado): $HUD.visible = not pausado)
 	capa_pausa.add_child(menu_pausa)
 
 func vestir_plataforma(plataforma: Node3D):
@@ -150,23 +150,6 @@ func calcular_preparacion(plataforma: Node3D) -> float:
 	if personaje.reproducir_cinematicas and personaje.animador.has_animation("Animation"):
 		desembarco = personaje.animador.get_animation("Animation").length / maxf(absf(personaje.animador.speed_scale), 0.1)
 	return ceilf(maxf(plataforma.preparacion, viaje * factor_recorrido + desembarco + margen_preparacion))
-
-func _input(event: InputEvent) -> void:
-	if terminado or event is not InputEventKey or not event.pressed or event.echo:
-		return
-	if event.physical_keycode == KEY_P or event.physical_keycode == KEY_ESCAPE:
-		get_viewport().set_input_as_handled()
-		alternar_pausa()
-
-func alternar_pausa():
-	if menu_pausa:
-		menu_pausa.alternar_pausa()
-		var pausado := get_tree().paused
-		$HUD.visible = not pausado
-		if aviso:
-			aviso.visible = not pausado
-		if mira:
-			mira.visible = not pausado
 
 func _unhandled_input(event):
 	if terminado or get_tree().paused:
@@ -378,6 +361,7 @@ func _terminar(gano: bool, mensaje: String, espera_previa := 0.0):
 	if terminado:
 		return
 	terminado = true
+	menu_pausa.finalizada = true
 	Partida.resultado = "victoria" if gano else "derrota"
 	if espera_previa > 0:
 		await get_tree().create_timer(espera_previa, true).timeout

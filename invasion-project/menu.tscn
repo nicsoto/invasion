@@ -406,33 +406,40 @@ expand_mode = 1
 [node name="Label" type="Label" parent="." unique_id=1734508143]
 visible = false
 layout_mode = 0
-offset_left = 160.0
-offset_top = 256.0
-offset_right = 578.0
-offset_bottom = 463.0
+offset_left = 224.0
+offset_top = 269.0
+offset_right = 630.0
+offset_bottom = 540.0
 size_flags_horizontal = 0
 theme_override_colors/font_color = Color(0.07450981, 1, 1, 1)
+theme_override_constants/line_spacing = 12
 theme_override_fonts/font = ExtResource("4_4hy44")
-theme_override_font_sizes/font_size = 52
-text = "Pausar/Despausar: P
-Aterrizar/Bajar: E
-Moverse: WASD
-Sprint: W+W"
+theme_override_font_sizes/font_size = 32
+text = "WASD: moverse
+Mouse: apuntar
+Clic izquierdo: disparar
+E: bajar o subir a la nave
+P / Esc: pausar y seguir
+En pausa: R reiniciar, M menú"
 
 [node name="Label2" type="Label" parent="." unique_id=2118952590]
 visible = false
 layout_mode = 0
-offset_left = 584.0
-offset_top = 256.0
-offset_right = 1002.0
-offset_bottom = 463.0
+offset_left = 665.0
+offset_top = 269.0
+offset_right = 1056.0
+offset_bottom = 540.0
 size_flags_horizontal = 0
 theme_override_colors/font_color = Color(0.07450981, 1, 1, 1)
+theme_override_constants/line_spacing = 12
 theme_override_fonts/font = ExtResource("4_4hy44")
-theme_override_font_sizes/font_size = 52
-text = "Disparar: Left Click
-Ascender: Space bar
-Descender: Q"
+theme_override_font_sizes/font_size = 32
+text = "C: cambiar cámara de nave
+Doble W: turbo
+Espacio / Q: subir y bajar
+A pie: Espacio para saltar
+Shift: correr
+Clic derecho: apuntar con zoom"
 
 [node name="controles" type="Label" parent="." unique_id=1853311879]
 visible = false
@@ -464,37 +471,53 @@ scale = Vector2(0.715, 0.715)
 theme_override_colors/font_color = Color(0.5647059, 0.92941177, 0.43137255, 1)
 theme_override_font_sizes/font_size = 38
 theme_override_styles/normal = SubResource("StyleBoxTexture_eg8xt")
-text = "Back
-"
+text = "Volver"
 
 [node name="pausamenu" type="MarginContainer" parent="." unique_id=2085169859]
 process_mode = 3
+visible = false
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -250.0
-offset_top = -187.00006
-offset_right = 250.0
-offset_bottom = 293.00006
+offset_left = -225.0
+offset_top = -222.0
+offset_right = 225.0
+offset_bottom = 310.0
 grow_horizontal = 2
 grow_vertical = 2
 
 [node name="VBoxContainer" type="VBoxContainer" parent="pausamenu" unique_id=510016933]
 layout_mode = 2
-theme_override_constants/separation = 3
+theme_override_constants/separation = 10
+
+[node name="Continuar" type="Button" parent="pausamenu/VBoxContainer"]
+custom_minimum_size = Vector2(450, 124)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.5647059, 0.92941177, 0.43137255, 1)
+theme_override_font_sizes/font_size = 56
+theme_override_styles/normal = SubResource("StyleBoxTexture_usgnq")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_wnd53")
+theme_override_styles/hover = SubResource("StyleBoxTexture_r2hml")
+text = "Continuar"
+
+[node name="TextureRect" type="TextureRect" parent="pausamenu/VBoxContainer/Continuar"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = SubResource("AtlasTexture_r2hml")
+expand_mode = 1
 
 [node name="Button" type="Button" parent="pausamenu/VBoxContainer" unique_id=242309718]
-custom_minimum_size = Vector2(450, 150)
+custom_minimum_size = Vector2(450, 124)
 layout_mode = 2
-size_flags_horizontal = 0
-size_flags_vertical = 0
-offset_transform_enabled = true
-offset_transform_scale = Vector2(1.04, 1.04)
 theme_override_colors/font_color = Color(0.003921569, 1, 1, 1)
-theme_override_font_sizes/font_size = 68
+theme_override_font_sizes/font_size = 56
 theme_override_styles/normal = SubResource("StyleBoxTexture_usgnq")
 theme_override_styles/pressed = SubResource("StyleBoxTexture_wnd53")
 theme_override_styles/hover = SubResource("StyleBoxTexture_r2hml")
@@ -511,14 +534,10 @@ texture = SubResource("AtlasTexture_r2hml")
 expand_mode = 1
 
 [node name="Button2" type="Button" parent="pausamenu/VBoxContainer" unique_id=538911978]
-custom_minimum_size = Vector2(450, 150)
+custom_minimum_size = Vector2(450, 124)
 layout_mode = 2
-size_flags_horizontal = 0
-size_flags_vertical = 0
-offset_transform_enabled = true
-offset_transform_scale = Vector2(1.04, 1.04)
 theme_override_colors/font_color = Color(0.003921569, 1, 1, 1)
-theme_override_font_sizes/font_size = 68
+theme_override_font_sizes/font_size = 56
 theme_override_styles/normal = SubResource("StyleBoxTexture_usgnq")
 theme_override_styles/pressed = SubResource("StyleBoxTexture_wnd53")
 theme_override_styles/hover = SubResource("StyleBoxTexture_r2hml")
@@ -535,14 +554,10 @@ texture = SubResource("AtlasTexture_r2hml")
 expand_mode = 1
 
 [node name="menu desde pausa" type="Button" parent="pausamenu/VBoxContainer" unique_id=1983561046]
-custom_minimum_size = Vector2(450, 150)
+custom_minimum_size = Vector2(450, 124)
 layout_mode = 2
-size_flags_horizontal = 0
-size_flags_vertical = 0
-offset_transform_enabled = true
-offset_transform_scale = Vector2(1.04, 1.04)
 theme_override_colors/font_color = Color(0.07450981, 1, 1, 1)
-theme_override_font_sizes/font_size = 68
+theme_override_font_sizes/font_size = 56
 theme_override_styles/normal = SubResource("StyleBoxTexture_usgnq")
 theme_override_styles/pressed = SubResource("StyleBoxTexture_wnd53")
 theme_override_styles/hover = SubResource("StyleBoxTexture_r2hml")
@@ -564,8 +579,8 @@ layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -256.0
-offset_right = 432.0
+offset_left = -227.0
+offset_right = 461.0
 offset_bottom = 176.0
 grow_horizontal = 2
 scale = Vector2(0.66, 0.66)
@@ -945,6 +960,7 @@ texture = SubResource("AtlasTexture_t432n")
 [connection signal="pressed" from="niveles menú/VBoxContainer/Button2" to="." method="_on_boton_nivel2_pressed"]
 [connection signal="pressed" from="niveles menú/VBoxContainer/Button3" to="." method="_on_boton_nivel3_pressed"]
 [connection signal="pressed" from="back" to="." method="_on_boton_back_pressed"]
+[connection signal="pressed" from="pausamenu/VBoxContainer/Continuar" to="." method="alternar_pausa"]
 [connection signal="pressed" from="pausamenu/VBoxContainer/Button" to="." method="_on_boton_niveles_pressed"]
 [connection signal="pressed" from="pausamenu/VBoxContainer/Button2" to="." method="_on_boton_controles_pressed"]
 [connection signal="pressed" from="pausamenu/VBoxContainer/menu desde pausa" to="." method="_on_boton_menu_desde_pausa_pressed"]

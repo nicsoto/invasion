@@ -92,7 +92,7 @@ func _ejecutar() -> void:
 	await process_frame
 	verificar(nivel.aviso.text.begins_with("Plataforma 1:"), "El aviso indica la distancia a la plataforma activa")
 	await tecla(KEY_P)
-	verificar(paused and nivel.velo.visible, "P pausa el nivel")
+	verificar(paused and nivel.menu_pausa.get_node("pausamenu").is_visible_in_tree(), "P abre el menú de pausa")
 	await tecla(KEY_P)
 	verificar(not paused, "P quita la pausa")
 	await bajar_en(nivel, plataforma)
@@ -102,6 +102,8 @@ func _ejecutar() -> void:
 		"Defender la torre no gana mientras quedan naves")
 	await eliminar_naves(nivel)
 	verificar(nivel.terminado and Partida.resultado == "victoria", "Completar ambos objetivos gana el nivel 1")
+	await tecla(KEY_ESCAPE)
+	verificar(paused and not nivel.menu_pausa.visible, "Escape no reanuda una partida terminada")
 	await esperar_escena(Partida.MENU)
 	menu = current_scene
 	verificar(menu.victoria_menu.visible and menu.titulo_cleared.visible and not menu.menu_principal.visible,

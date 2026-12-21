@@ -60,6 +60,30 @@ func ejecutar():
 	verificar(menu.get_node("niveles menú").visible, "Clic real abre la selección de nivel")
 	await pulsar(menu.get_node("niveles menú/VBoxContainer/boton nivel1"))
 	verificar(current_scene.scene_file_path.ends_with("nivel_1.tscn"), "Nivel 1 abre la integración del equipo")
+	var nivel = current_scene
+	var nave = nivel.nave
+	verificar(root.get_camera_3d() == nave.camara_exterior, "El vuelo comienza en tercera persona")
+	await tecla(KEY_C)
+	verificar(root.get_camera_3d() == nave.camara_cabina, "C cambia a la vista del piloto")
+	await tecla(KEY_ESCAPE)
+	await tecla(KEY_C)
+	verificar(paused and not nivel.get_node("HUD").visible and nave.camara_cabina.current,
+		"La pausa oculta el HUD y bloquea el cambio de cámara")
+	await pulsar(nivel.menu_pausa.get_node("pausamenu/VBoxContainer/Button"))
+	verificar(paused and nivel.menu_pausa.get_node("niveles menú").visible, "Niveles sigue disponible en pausa")
+	await pulsar(nivel.menu_pausa.get_node("back"))
+	await pulsar(nivel.menu_pausa.get_node("pausamenu/VBoxContainer/Continuar"))
+	verificar(not paused and current_scene == nivel and nivel.get_node("HUD").visible and nave.camara_cabina.current,
+		"Continuar con el mouse devuelve la misma partida y cámara")
+	nivel.personaje.reproducir_cinematicas = false
+	nave.global_position = nivel.punto_nave.global_position
+	await tecla(KEY_E)
+	await tecla(KEY_C)
+	verificar(nivel.a_pie and nivel.personaje.camara.current, "C no cambia la vista a pie")
+	await tecla(KEY_E)
+	verificar(not nivel.a_pie and nave.camara_cabina.current, "Al volver a subir se conserva la primera persona")
+	await tecla(KEY_C)
+	verificar(nave.camara_exterior.current, "C vuelve a la cámara exterior")
 	change_scene_to_file("res://integracion/prueba_completa.tscn")
 	await pasos(5)
 	var juego = current_scene
@@ -77,7 +101,7 @@ func ejecutar():
 	await pulsar(juego.interfaz.get_node("pausamenu/VBoxContainer/Button2"))
 	verificar(paused and juego.interfaz.get_node("controles").visible, "Controles mantiene la partida pausada")
 	await pulsar(juego.interfaz.get_node("back"))
-	await pulsar(juego.interfaz.get_node("pausamenu/VBoxContainer/Button"))
+	await pulsar(juego.interfaz.get_node("pausamenu/VBoxContainer/Continuar"))
 	verificar(not paused and not juego.interfaz.visible, "Continuar recupera el control del juego")
 	juego.espera_enemigo = 0
 	await pasos(3)

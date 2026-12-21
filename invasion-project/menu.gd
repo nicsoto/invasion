@@ -1,6 +1,8 @@
 extends Control
 ## Interfaz compartida: portada, pausa y resultado del nivel de prueba.
 
+signal pausa_cambiada(pausado: bool)
+
 @export var en_partida := false
 const Partida = preload("res://integracion/partida.gd")
 @onready var fondo_3d: SubViewportContainer = $SubViewportContainer
@@ -38,8 +40,6 @@ func _ready():
 	detalle.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	detalle.offset_top = -82
 	detalle.offset_bottom = -12
-	$Label.text = "WASD: moverse\nMouse: apuntar\nClic izquierdo: disparar\nE: bajar / subir a la nave"
-	$Label2.text = "Nave: Espacio / Q subir / bajar\nA pie: Espacio saltar, Shift correr\nClic derecho: apuntar con zoom\nP / Escape: pausa\nR: reiniciar nivel"
 	if en_partida:
 		fondo_3d.process_mode = Node.PROCESS_MODE_DISABLED
 		fondo_3d.get_node("SubViewport").render_target_update_mode = SubViewport.UPDATE_DISABLED
@@ -70,6 +70,13 @@ func _input(event: InputEvent) -> void:
 			alternar_pausa()
 		elif not en_partida and codigo == KEY_ESCAPE:
 			volver_al_inicio()
+	elif en_partida and get_tree().paused and not finalizada:
+		if codigo == KEY_R:
+			get_viewport().set_input_as_handled()
+			_on_boton_reintentar_pressed()
+		elif codigo == KEY_M:
+			get_viewport().set_input_as_handled()
+			_on_boton_menu_desde_pausa_pressed()
 
 func _ocultar_paneles() -> void:
 	for hijo in get_children():
@@ -91,6 +98,7 @@ func alternar_pausa() -> void:
 	else:
 		get_tree().paused = true
 		_mostrar_pausa()
+	pausa_cambiada.emit(get_tree().paused)
 
 func _mostrar_pausa() -> void:
 	_ocultar_paneles()
